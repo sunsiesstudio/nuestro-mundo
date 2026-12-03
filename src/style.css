@@ -260,3 +260,5 @@ body.gifting .top,body.gifting .dock,body.gifting .vinyl-wrap,body.gifting .gift
 .view .note{text-align:center}
 .close-bar{left:0;right:0;margin:0 auto;width:fit-content;transform:none}
 .close-bar span{flex:0 1 auto;min-width:0}
+/* sin contador, sin aviso de guardado y sin nombre de canción bajo el vinilo */
+#stats,#sync,#vinylLabel{display:none!important}

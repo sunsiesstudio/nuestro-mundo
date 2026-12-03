@@ -49,7 +49,7 @@ export function initMusic({openSheet, loadSong, saveSong, saveChoice}) {
     b.append(art, t); box.append(b);
     b.onclick = async () => { choice = {kind: 'song', id: s.id}; await play(); saveChoice && saveChoice(choice); };
   }
-  disc.onclick = () => { if (playing) pause(); else if (choice) play(); else { ui(); openSheet('#musicSheet'); } };
+  disc.onclick = () => { ui(); openSheet('#musicSheet'); };
   label.onclick = () => { ui(); openSheet('#musicSheet'); };
   $('#mStop').onclick = pause;
   $('#mFileBtn').onclick = () => $('#mFile').click();
