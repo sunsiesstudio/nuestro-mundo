@@ -1,10 +1,10 @@
-// Pega aquí la configuración de tu app web de Firebase
-// (Firebase console → Configuración del proyecto → Tus apps → SDK setup and configuration → Config).
+// Configuración de la app web de Firebase (proyecto nuestro-mundo-dd162).
 // Estos valores no son secretos: identifican el proyecto. La seguridad la ponen las reglas de firestore.rules.
-// Mientras esté vacío, la web funciona sin cuenta y guarda en el navegador.
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: '',
+  apiKey: 'AIzaSyBpmWPZ35aftKZ3riNr9QaOpUEwXxTOeqk',
+  authDomain: 'nuestro-mundo-dd162.firebaseapp.com',
+  projectId: 'nuestro-mundo-dd162',
+  storageBucket: 'nuestro-mundo-dd162.firebasestorage.app',
+  messagingSenderId: '643742314906',
+  appId: '1:643742314906:web:50a7240224edaacf340a23',
 };
