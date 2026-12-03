@@ -218,7 +218,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .vinfo .sub{margin:2px 0 8px}
 .vinfo .meta{justify-content:center;margin:0 0 4px}
 .view .note{margin:10px 0 14px;font-size:16px}
-@media(min-width:480px){.vtop{grid-template-columns:200px minmax(0,1fr);align-items:center;justify-items:start;gap:16px;margin-top:22px}.vinfo{text-align:left}.vinfo .meta{justify-content:flex-start}.reroll{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:-10px}}
 .close-bar span{flex:1 1 auto;min-width:0;max-width:none}
 .adjust{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:19px;background:#efe8f8;color:var(--ink);font-weight:700;font-size:13px;margin-top:4px}
 .adjust[hidden]{display:none}
@@ -236,7 +235,7 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
 /* ---------- regalo: el mundo aparece detrás del sobre ---------- */
 .gift-ov::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 45%,#8d7cc4 0%,#4a3c86 45%,#1d1745 100%);transition:opacity 1.8s ease}
 .gift-ov{background:transparent}
-.gift-ov.see::before{opacity:.12}
+.gift-ov.see::before{opacity:.06}
 .gift-stage{position:relative;z-index:1}
 .gift-ov.see .gift-kicker{text-shadow:0 2px 20px rgba(20,10,60,.6)}
 .gift-ov.see .env{transform:translateY(8vh) scale(.92)}
@@ -246,3 +245,18 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.gsparkle{animation:none;opacity:.5}.gift-ov::before{transition:none}}
 body.gifting .top,body.gifting .dock,body.gifting .vinyl-wrap,body.gifting .gift-banner{opacity:0;pointer-events:none;transition:opacity .4s}
+.reroll{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:22px}
+.gift-ov::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,248,224,.95),rgba(255,236,190,.4) 35%,transparent 65%);opacity:0;pointer-events:none}
+.gift-ov.see::after{animation:flash 1.4s ease-out}
+@keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gift-ov.see::after{animation:none}}
+
+/* ficha: siempre en una columna, herramientas bajo el marco */
+.vtop{grid-template-columns:minmax(0,1fr)!important;justify-items:center!important;margin-top:-4px!important}
+.vframe{width:min(100%,240px)}
+.vtools{display:flex;gap:8px;justify-content:center;margin:2px 0 6px}
+.vtools .reroll,.vtools .adjust{position:static;transform:none;margin:0;box-shadow:none;background:#efe8f8}
+.vinfo{text-align:center!important}.vinfo .meta{justify-content:center!important}
+.view .note{text-align:center}
+.close-bar{left:0;right:0;margin:0 auto;width:fit-content;transform:none}
+.close-bar span{flex:0 1 auto;min-width:0}
