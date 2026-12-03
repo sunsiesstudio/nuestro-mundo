@@ -46,7 +46,7 @@ export function playGift({paper, to, from, msg}) {
   const env = el('div', 'env', stage); env.hidden = true;
   const letter = el('div', 'letter', env);
   if (to) el('p', 'l-to', letter, `Para ${to}`);
-  el('p', 'l-msg', letter, msg || 'Un mundo con todos nuestros sitios.');
+  el('p', 'l-msg', letter, msg || 'Un mundo con todos nuestros lugares.');
   if (from) el('p', 'l-from', letter, `De ${from}`);
   el('div', 'env-back', env); el('div', 'env-front', env); el('div', 'env-flap', env);
   const go = el('button', 'gift-go', stage, 'Ver nuestro mundo'); go.hidden = true;

@@ -2,7 +2,7 @@
 // Estructura:
 //   users/{uid}                    { worldId }
 //   worlds/{wid}                   { title, music, gift, owner, members[], giftOpen, created }
-//   worlds/{wid}/places/{pid}      datos del sitio (sin foto)
+//   worlds/{wid}/places/{pid}      datos del lugar (sin foto)
 //   worlds/{wid}/photos/{pid}      { data: dataURL JPEG comprimido }
 //   worlds/{wid}/gifts/{gid}       { paper, to, from, msg, created }
 //   invites/{code}                 { worldId, by }
@@ -62,7 +62,7 @@ export async function openWorld(user, {onPlaces, onMeta, onError}) {
   }
   if (!wid) {
     const ref = fs.doc(fs.collection(D, 'worlds'));
-    await fs.setDoc(ref, {title: 'Nuestros sitios', owner: user.uid, members: [user.uid], created: fs.serverTimestamp()});
+    await fs.setDoc(ref, {title: 'Nuestros lugares', owner: user.uid, members: [user.uid], created: fs.serverTimestamp()});
     await fs.setDoc(uref, {worldId: ref.id}, {merge: true});
     wid = ref.id;
   }

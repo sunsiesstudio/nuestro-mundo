@@ -1,16 +1,16 @@
-# Nuestros sitios
+# Nuestros lugares
 
-Un pequeño mundo élfico en 3D para marcar los sitios donde habéis estado. Cada sitio que marcáis levanta un pueblo o una ciudad de torres blancas en medio del bosque, y su foto de recuerdo se queda flotando encima, colgada de un hilo dorado, dentro de un marco único.
+Un pequeño mundo élfico en 3D para marcar los lugares donde habéis estado. Cada lugar que marcáis levanta un pueblo o una ciudad de torres blancas en medio del bosque, y su foto de recuerdo se queda flotando encima, colgada de un hilo dorado, dentro de un marco único.
 
 ## Qué hace
 
 - Un planeta 3D suave cubierto de bosque de copas pastel (menos en los desiertos), con agua turquesa, nubes, dos lunas, luciérnagas y barquitos.
-- **Niebla sutil** sobre todo el mapa: se intuye lo que hay debajo. Al marcar un sitio, su zona se desbloquea con un destello y una onda de luz, y el pueblo o la ciudad crece desde el suelo.
+- **Niebla sutil** sobre todo el mapa: se intuye lo que hay debajo. Al marcar un lugar, su zona se desbloquea con un destello y una onda de luz, y el pueblo o la ciudad crece desde el suelo.
 - Las ciudades y los pueblos solo aparecen donde habéis estado: calles en cuadrícula, edificios más altos en el centro y torres élficas. El tamaño depende de la ciudad.
 - **Monumentos** en unas 70 ciudades de más de un millón de habitantes (área metropolitana): Sagrada Família, Puerta de Alcalá, Giralda, Big Ben, Torre Eiffel, Coliseo, Duomo, Atomium, Noria del Prater, Taj Mahal, Pirámides, Taipei 101, Ópera de Sídney, Golden Gate, Cristo Redentor y muchos más. Lista completa en `src/landmarks.js`.
 - **Ver de cerca**: desde un recuerdo, con «Ver de cerca», o con doble toque sobre una zona desbloqueada, la cámara baja a la ciudad y puedes girarla con los dedos para ver el monumento desde cualquier lado.
-- Buscador con unos 170.000 ciudades, pueblos y aldeas, que también entiende los nombres en castellano de las ciudades grandes (Londres, Kioto, Nueva York…). Si un sitio no está, se marca tocando el mapa.
-- Cada sitio guarda nombre, fecha, nota y una foto. La foto flota encima del sitio dentro de un marco generado para ella: cambian el color, la trama y la forma.
+- Buscador con unos 170.000 ciudades, pueblos y aldeas, que también entiende los nombres en castellano de las ciudades grandes (Londres, Kioto, Nueva York…). Si un lugar no está, se marca tocando el mapa.
+- Cada lugar guarda nombre, fecha, nota y una foto. La foto flota encima del lugar dentro de un marco generado para ella: cambian el color, la trama y la forma.
 - **Música**: un vinilo en la esquina que gira y hace de visualizador. Trae 6 canciones originales que se generan en el navegador con Web Audio (Bosque élfico, Nana de luna, Viaje en tren, Mar en calma, Fiesta de pueblo y Noche de estrellas). También se puede subir una canción propia.
 - **Regalo**: eliges entre 6 papeles, escribes la dedicatoria y compartes un enlace. Quien lo abre ve el regalo envuelto, lo desenvuelve, lee la carta y después se revela el mundo, con todas las fotos.
 - **Cuentas** con Google o con email y contraseña (Firebase). Se puede invitar a otra persona para que edite el mismo mundo.
@@ -51,13 +51,13 @@ Mientras `src/firebase-config.js` esté vacío, la web funciona sin cuenta y gua
 ```
 users/{uid}                  mundo de cada persona
 worlds/{wid}                 título, música, miembros, regalo
-worlds/{wid}/places/{pid}    sitios
-worlds/{wid}/photos/{pid}    foto de cada sitio (JPEG comprimido, < 1 MB)
+worlds/{wid}/places/{pid}    lugares
+worlds/{wid}/photos/{pid}    foto de cada lugar (JPEG comprimido, < 1 MB)
 worlds/{wid}/gifts/{gid}     regalos
 invites/{code}               invitaciones para editar juntos
 ```
 
-- Al entrar por primera vez se crea vuestro mundo. Si había sitios guardados en ese navegador sin cuenta, se suben solos.
+- Al entrar por primera vez se crea vuestro mundo. Si había lugares guardados en ese navegador sin cuenta, se suben solos.
 - **Invitar**: en Cuenta → «Crear enlace de invitación». Quien lo abra y entre con su cuenta pasa a compartir el mismo mundo.
 - **Regalo**: el enlace es `#regalo=<mundo>.<regalo>`. Quien lo abre no necesita cuenta: ve el mundo en modo lectura, con todas las fotos.
 
@@ -67,7 +67,7 @@ Como artefacto de Claude, la página no usa Firebase: guarda en la base de datos
 
 ### Sin cuenta
 
-Con «Probar sin cuenta», o sin configuración de Firebase, todo se guarda en el navegador (IndexedDB). En ese modo el enlace del regalo lleva los sitios dentro y como mucho 16 fotos en pequeñito.
+Con «Probar sin cuenta», o sin configuración de Firebase, todo se guarda en el navegador (IndexedDB). En ese modo el enlace del regalo lleva los lugares dentro y como mucho 16 fotos en pequeñito.
 
 ## Estructura
 

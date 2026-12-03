@@ -201,3 +201,22 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 .login-links button{min-height:44px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .login-links button[hidden]{display:none}
 .login-local{display:block;margin:10px auto 0;min-height:44px;color:var(--soft);font-size:13px;font-weight:600}
+/* ---------- ficha del recuerdo ---------- */
+.sheet{overflow-x:hidden}
+.sheet input,.sheet textarea{max-width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.x.abs{position:absolute;top:14px;right:16px;z-index:2}
+.view{padding-top:8px}
+.vtop{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;justify-items:center;margin-top:-4px}
+.vframe{position:relative;width:min(100%,250px)}
+.vframe img{display:block;width:100%;height:auto;min-height:120px}
+.reroll{position:absolute;right:-6px;top:6px;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;background:rgba(255,255,255,.95);color:var(--ink);font-weight:700;font-size:13px;box-shadow:0 4px 14px rgba(40,20,90,.18)}
+.reroll[hidden]{display:none}
+.vinfo{width:100%;text-align:center}
+.vinfo h2{margin:0}
+.vinfo .sub{margin:2px 0 8px}
+.vinfo .meta{justify-content:center;margin:0 0 4px}
+.view .note{margin:10px 0 14px;font-size:16px}
+@media(min-width:480px){.vtop{grid-template-columns:200px minmax(0,1fr);align-items:center;justify-items:start;gap:16px;margin-top:22px}.vinfo{text-align:left}.vinfo .meta{justify-content:flex-start}.reroll{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:-10px}}
+.close-bar span{flex:1 1 auto;min-width:0;max-width:none}

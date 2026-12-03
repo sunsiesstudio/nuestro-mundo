@@ -1,18 +1,10 @@
 // Monumentos característicos de ciudades de más de un millón de habitantes (área metropolitana), hechos con formas simples. Cada uno se construye
-// con el eje Y hacia arriba y la base en y = 0. Aparecen cuando marcáis un sitio
+// con el eje Y hacia arriba y la base en y = 0. Aparecen cuando marcáis un lugar
 // a menos de `r` radianes (1 radián ≈ 6.371 km) del monumento.
 
 export const LANDMARKS = [
-  {k: 'sagrada', name: 'Sagrada Família', lat: 41.4036, lon: 2.1744},
-  {k: 'bigben', name: 'Big Ben', lat: 51.5007, lon: -0.1246},
-  {k: 'eiffel', name: 'Torre Eiffel', lat: 48.8584, lon: 2.2945},
-  {k: 'colosseo', name: 'Coliseo', lat: 41.8902, lon: 12.4922},
-  {k: 'brandenburg', name: 'Puerta de Brandeburgo', lat: 52.5163, lon: 13.3777},
-  {k: 'windmill', name: 'Molino', lat: 52.3676, lon: 4.9041},
-  {k: 'belem', name: 'Torre de Belém', lat: 38.6916, lon: -9.2160},
   {k: 'parthenon', name: 'Partenón', lat: 37.9715, lon: 23.7267},
   {k: 'stbasil', name: 'San Basilio', lat: 55.7525, lon: 37.6231},
-  {k: 'mosque', name: 'Santa Sofía', lat: 41.0086, lon: 28.9802},
   {k: 'koutoubia', name: 'Koutoubia', lat: 31.6237, lon: -7.9938},
   {k: 'pyramids', name: 'Pirámides', lat: 29.9792, lon: 31.1342, r: .009},
   {k: 'tablemt', name: 'Montaña de la Mesa', lat: -33.9628, lon: 18.4098},
@@ -23,18 +15,13 @@ export const LANDMARKS = [
   {k: 'marina', name: 'Marina Bay', lat: 1.2834, lon: 103.8607},
   {k: 'pearl', name: 'Perla de Oriente', lat: 31.2397, lon: 121.4998},
   {k: 'heaven', name: 'Templo del Cielo', lat: 39.8822, lon: 116.4066},
-  {k: 'tokyotower', name: 'Torre de Tokio', lat: 35.6586, lon: 139.7454},
-  {k: 'pagoda', name: 'Pagoda', lat: 34.9949, lon: 135.7850},
   {k: 'opera', name: 'Ópera de Sídney', lat: -33.8568, lon: 151.2153},
-  {k: 'empire', name: 'Empire State', lat: 40.7484, lon: -73.9857},
   {k: 'capitol', name: 'Capitolio', lat: 38.8899, lon: -77.0091},
   {k: 'cntower', name: 'CN Tower', lat: 43.6426, lon: -79.3871},
   {k: 'needle', name: 'Space Needle', lat: 47.6205, lon: -122.3493},
   {k: 'goldengate', name: 'Golden Gate', lat: 37.8199, lon: -122.4783},
   {k: 'cristo', name: 'Cristo Redentor', lat: -22.9519, lon: -43.2105},
   {k: 'obelisco', name: 'Obelisco', lat: -34.6037, lon: -58.3816},
-  {k: 'alcala', name: 'Puerta de Alcalá', lat: 40.4199, lon: -3.6887},
-  {k: 'giralda', name: 'Giralda', lat: 37.3862, lon: -5.9926},
   {k: 'hemisferic', name: 'Ciudad de las Artes', lat: 39.4555, lon: -0.3511},
   {k: 'guggenheim', name: 'Guggenheim', lat: 43.2687, lon: -2.9340},
   {k: 'duomo', name: 'Duomo', lat: 45.4642, lon: 9.1916},
@@ -73,6 +60,26 @@ export const LANDMARKS = [
   {k: 'melbourne', name: 'Flinders Street', lat: -37.8183, lon: 144.9671},
   {k: 'auckland', name: 'Sky Tower', lat: -36.8485, lon: 174.7622},
 ];
+
+// Ciudades con varios monumentos: aparecen todos alrededor del centro de la ciudad.
+export const CITY_SETS = [
+  {city: 'Barcelona', lat: 41.39, lon: 2.165, items: [['sagrada', 'Sagrada Família'], ['glories', 'Torre Glòries'], ['batllo', 'Casa Batlló'], ['parkguell', 'Park Güell'], ['colon', 'Monumento a Colón']]},
+  {city: 'Madrid', lat: 40.418, lon: -3.698, items: [['alcala', 'Puerta de Alcalá'], ['palacio', 'Palacio Real'], ['cibeles', 'Cibeles'], ['kio', 'Puerta de Europa'], ['cuatrotorres', 'Cuatro Torres']]},
+  {city: 'Sevilla', lat: 37.385, lon: -5.99, items: [['giralda', 'Giralda'], ['plazaespana', 'Plaza de España'], ['torreoro', 'Torre del Oro'], ['setas', 'Las Setas']]},
+  {city: 'Londres', lat: 51.507, lon: -0.12, items: [['bigben', 'Big Ben'], ['eye', 'London Eye'], ['towerbridge', 'Tower Bridge'], ['shard', 'The Shard'], ['stpauls', 'Catedral de San Pablo']]},
+  {city: 'París', lat: 48.857, lon: 2.335, items: [['eiffel', 'Torre Eiffel'], ['arc', 'Arco del Triunfo'], ['notredame', 'Notre-Dame'], ['louvre', 'Louvre'], ['sacrecoeur', 'Sacré-Cœur']]},
+  {city: 'Roma', lat: 41.895, lon: 12.48, items: [['colosseo', 'Coliseo'], ['stpeters', 'San Pedro'], ['pantheon', 'Panteón'], ['trajan', 'Columna de Trajano']]},
+  {city: 'Berlín', lat: 52.517, lon: 13.39, items: [['brandenburg', 'Puerta de Brandeburgo'], ['fernsehturm', 'Torre de televisión'], ['reichstag', 'Reichstag'], ['wall', 'Muro de Berlín']]},
+  {city: 'Ámsterdam', lat: 52.37, lon: 4.895, items: [['windmill', 'Molino'], ['canal', 'Casas del canal'], ['rijks', 'Rijksmuseum']]},
+  {city: 'Lisboa', lat: 38.715, lon: -9.17, items: [['belem', 'Torre de Belém'], ['ponte25', 'Puente 25 de Abril'], ['cristorei', 'Cristo Rei'], ['elevador', 'Elevador de Santa Justa']]},
+  {city: 'Estambul', lat: 41.02, lon: 28.98, items: [['mosque', 'Santa Sofía'], ['galata', 'Torre de Gálata'], ['bosphorus', 'Puente del Bósforo']]},
+  {city: 'Nueva York', lat: 40.73, lon: -73.99, items: [['empire', 'Empire State'], ['liberty', 'Estatua de la Libertad'], ['chrysler', 'Chrysler'], ['brooklyn', 'Puente de Brooklyn'], ['flatiron', 'Flatiron']]},
+  {city: 'Tokio', lat: 35.68, lon: 139.75, items: [['tokyotower', 'Torre de Tokio'], ['skytree', 'Skytree'], ['pagoda', 'Pagoda de Sensō-ji'], ['torii', 'Torii'], ['fuji', 'Monte Fuji']]},
+];
+// Cada monumento suelto de LANDMARKS cuenta como una ciudad con un solo monumento.
+export function citySets() {
+  return [...CITY_SETS.map(c => ({...c, r: c.r || .012})), ...LANDMARKS.map(L => ({city: L.name, lat: L.lat, lon: L.lon, r: L.r || .006, items: [[L.k, L.name]]}))];
+}
 
 export function buildLandmark(k, THREE) {
   const g = new THREE.Group();
@@ -514,6 +521,44 @@ export function buildLandmark(k, THREE) {
       cyl(.002, .0045, .07, '#e9ecef', 0, 0, 0, 10); cyl(.007, .005, .008, '#d3d9df', 0, .06, 0, 16); cyl(.0004, .0012, .03, '#eef2f7', 0, .068, 0, 6);
       break;
     }
+    case 'glories': { lathe([[.009, 0], [.0098, .035], [.0085, .058], [.005, .07], [0, .075]], '#4f74c4', 0, 0, 0, 18, {metalness: .4, roughness: .3}); for (let i = 0; i < 6; i++) add(new THREE.TorusGeometry(.0094 - i * .0004, .0006, 4, 18), ['#d9534f', '#e98fb0', '#e6c068', '#6fae6a', '#4aa3c4', '#8f6bd1'][i], 0, .01 + i * .009, 0).rotation.x = Math.PI / 2; break; }
+    case 'batllo': { box(.022, .03, .012, '#bfe3e0'); ['#4aa3c4', '#6fae6a', '#e98fb0', '#e6c068', '#8f6bd1'].forEach((c, i) => sph(.0038, c, -.009 + i * .0045, .031 + Math.sin(i) * .002, 0)); for (let i = 0; i < 3; i++) box(.004, .004, .002, '#f6f1ea', -.006 + i * .006, .018, .006); break; }
+    case 'parkguell': { box(.012, .012, .01, '#e9c9a0', -.01, 0, 0); cone(.008, .012, '#f4ede2', -.01, .012, 0, 10); sph(.002, '#d9534f', -.01, .025, 0); box(.01, .01, .009, '#e9c9a0', .01, 0, 0); cone(.007, .01, '#d1e9e0', .01, .01, 0, 10); const b = add(new THREE.TorusGeometry(.016, .0018, 6, 30, Math.PI), '#e98fb0', 0, .002, .008); b.rotation.x = Math.PI / 2; break; }
+    case 'colon': { box(.014, .01, .014, '#d8cdb8'); cyl(.0022, .0028, .05, '#ece4d4', 0, .01, 0, 10); sph(.003, '#5f6b7a', 0, .062, 0); box(.0012, .006, .0012, '#5f6b7a', .002, .062, 0).rotation.z = -.6; break; }
+    case 'palacio': { box(.06, .018, .03, '#f3eee4'); box(.02, .008, .03, '#f3eee4', 0, .018, 0); dome(.005, '#5f7a8f', 0, .026, 0); for (const x of [-.026, .026]) box(.008, .024, .03, '#efe8dc', x, 0, 0); break; }
+    case 'kio': { for (const s of [-1, 1]) { const t = box(.012, .06, .012, '#b9c6d3', s * .012, 0, 0, {metalness: .4, roughness: .3}); t.rotation.z = -s * .26; } break; }
+    case 'cibeles': { cyl(.016, .018, .004, '#7fc8d6', 0, 0, 0, 20, {roughness: .2}); cyl(.006, .007, .008, '#ece4d4', 0, .004, 0, 12); box(.008, .006, .004, '#ece4d4', 0, .012, 0); sph(.0028, '#ece4d4', 0, .021, 0); for (const x of [-.004, .004]) box(.0025, .005, .006, '#d8cdb8', x, .006, .006); break; }
+    case 'cuatrotorres': { [[.1, '#c5d3e3'], [.09, '#a9b9cb'], [.086, '#d8dfe8'], [.08, '#b7c6d6']].forEach(([h, c], i) => box(.009, h, .009, c, -.018 + i * .012, 0, (i % 2) * .006, {metalness: .4, roughness: .3})); break; }
+    case 'plazaespana': { for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; box(.006, .012, .004, '#d98a5f', Math.cos(a) * .03, 0, -Math.sin(a) * .03).rotation.y = a + Math.PI / 2; } for (const x of [-.032, .032]) { box(.007, .04, .007, '#d98a5f', x, 0, .002); cone(.005, .01, '#e9c9a0', x, .04, .002, 4); } add(new THREE.TorusGeometry(.026, .002, 4, 30, Math.PI), '#7fc8d6', 0, .002, 0).rotation.x = Math.PI / 2; break; }
+    case 'torreoro': { cyl(.011, .011, .022, '#e2b46a', 0, 0, 0, 12); cyl(.007, .007, .012, '#e2b46a', 0, .022, 0, 12); cyl(.004, .004, .008, '#e9c9a0', 0, .034, 0, 12); dome(.004, '#e6c068', 0, .042, 0); break; }
+    case 'setas': { for (const [x, z, h] of [[-.016, 0, .02], [0, .004, .024], [.016, -.002, .02], [.006, -.012, .018]]) { cyl(.003, .004, h, '#e9dcc4', x, 0, z, 8); const c = cyl(.012, .009, .004, '#efe4cc', x, h, z, 14); c.scale.z = .8; } break; }
+    case 'eye': { const w = new THREE.Group(); w.position.y = .048; w.userData.spin = .2; g.add(w); w.add(new THREE.Mesh(new THREE.TorusGeometry(.042, .0012, 6, 48), M('#f3f5f8'))); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const sp = new THREE.Mesh(new THREE.BoxGeometry(.0005, .042, .0005), M('#dfe4ea')); sp.position.set(Math.cos(a) * .021, Math.sin(a) * .021, 0); sp.rotation.z = a - Math.PI / 2; w.add(sp); const cab = new THREE.Mesh(new THREE.SphereGeometry(.0022, 8, 6), M('#cfe6f2')); cab.position.set(Math.cos(a) * .042, Math.sin(a) * .042, .002); w.add(cab); } const l = box(.002, .05, .002, '#dfe4ea', .01, 0, -.006); l.rotation.z = .2; break; }
+    case 'towerbridge': { for (const x of [-.018, .018]) { box(.011, .045, .011, '#d8c9a8', x, 0, 0); for (const [dx, dz] of [[-.004, -.004], [.004, -.004], [-.004, .004], [.004, .004]]) cone(.0022, .008, '#5d6b7a', x + dx, .045, dz, 4); cone(.004, .012, '#5d6b7a', x, .045, 0, 4); } box(.025, .003, .006, '#7fa7c9', 0, .036, 0); box(.025, .003, .008, '#7fa7c9', 0, .012, 0); for (const x of [-.04, .04]) box(.022, .003, .008, '#7fa7c9', x, .012, 0); break; }
+    case 'shard': { cone(.014, .11, '#c8d8e8', 0, 0, 0, 4, {metalness: .55, roughness: .15}).rotation.y = .4; break; }
+    case 'stpauls': { box(.04, .018, .024, '#e8e2d6'); cyl(.01, .011, .012, '#e8e2d6', 0, .018, 0, 16); dome(.0105, '#9aa6b2', 0, .03, 0); cyl(.0018, .0024, .008, '#e8e2d6', 0, .04, 0, 8); sph(.0018, gold, 0, .05, 0, goldO); for (const x of [-.014, .014]) { box(.006, .03, .006, '#e8e2d6', x, 0, .011); cone(.003, .006, '#e8e2d6', x, .03, .011, 8); } break; }
+    case 'arc': { for (const x of [-.011, .011]) box(.01, .036, .014, '#efe6d2', x, 0, 0); box(.032, .012, .014, '#efe6d2', 0, .036, 0); box(.034, .002, .016, '#e2d6bd', 0, .048, 0); break; }
+    case 'notredame': { box(.03, .03, .016, '#e2d8c4'); for (const x of [-.01, .01]) box(.01, .022, .012, '#e2d8c4', x, .03, 0); add(new THREE.CylinderGeometry(.004, .004, .001, 16), '#7a64b4', 0, .022, .0085).rotation.x = Math.PI / 2; box(.014, .016, .03, '#d8cdb8', 0, 0, -.02); cyl(.0004, .0016, .03, '#8a7f6a', 0, .016, -.024, 6); break; }
+    case 'louvre': { cone(.016, .022, '#cfe6f2', 0, 0, 0, 4, {metalness: .3, roughness: .1, transparent: true, opacity: .85}).rotation.y = Math.PI / 4; for (const [x, z, w, d] of [[0, -.03, .07, .012], [-.03, 0, .012, .05], [.03, 0, .012, .05]]) box(w, .014, d, '#e8dcc4', x, 0, z); break; }
+    case 'sacrecoeur': { lathe([[.04, 0], [.028, .012], [.014, .02], [0, .021]], '#9fbf8a', 0, 0, 0, 9); box(.022, .014, .016, '#f8f6f1', 0, .02, 0); onion(.007, '#fbfaf6', 0, .034, 0); for (const x of [-.009, .009]) onion(.0035, '#fbfaf6', x, .034, .005); box(.005, .02, .005, '#f8f6f1', 0, .02, -.01); dome(.003, '#fbfaf6', 0, .04, -.01); break; }
+    case 'stpeters': { box(.05, .02, .014, '#efe6d2', 0, 0, .014); cyl(.014, .015, .016, '#efe6d2', 0, 0, -.008, 20); cyl(.012, .013, .01, '#efe6d2', 0, .016, -.008, 20); dome(.012, '#a8b8c4', 0, .026, -.008); cyl(.002, .003, .008, '#efe6d2', 0, .037, -.008, 8); for (let i = 0; i < 9; i++) cyl(.0012, .0012, .014, '#f6efe0', -.022 + i * .0055, 0, .022, 6); break; }
+    case 'pantheon': { cyl(.016, .016, .018, '#d9c9a8', 0, 0, -.004, 24); dome(.016, '#cdbd9c', 0, .018, -.004); box(.026, .02, .012, '#e2d4b6', 0, 0, .016); for (let i = 0; i < 6; i++) cyl(.0014, .0016, .016, '#efe6d2', -.01 + i * .004, 0, .022, 6); const pd = add(new THREE.CylinderGeometry(.008, .008, .026, 3), '#e2d4b6', 0, .022, .016); pd.rotation.z = Math.PI / 2; pd.scale.set(.5, 1, 1); break; }
+    case 'trajan': { box(.014, .008, .014, '#e2d8c4'); cyl(.003, .0034, .06, '#ece4d4', 0, .008, 0, 12); for (let i = 0; i < 10; i++) add(new THREE.TorusGeometry(.0034, .0005, 4, 14), '#d8cdb8', 0, .012 + i * .0055, 0).rotation.x = Math.PI / 2 + .3; sph(.0025, '#7a8a6a', 0, .07, 0); break; }
+    case 'liberty': { box(.016, .022, .016, '#d8cdb8'); box(.011, .01, .011, '#e2d8c4', 0, .022, 0); cyl(.0035, .005, .026, '#7fc2a8', 0, .032, 0, 10); sph(.0028, '#7fc2a8', 0, .061, 0); box(.0018, .014, .0018, '#7fc2a8', .004, .058, 0).rotation.z = -.2; cone(.0018, .004, gold, .0055, .066, 0, 8, goldO); for (let i = 0; i < 5; i++) { const sp = box(.0005, .004, .0005, '#7fc2a8', Math.cos(i) * .002, .063, Math.sin(i) * .002); sp.rotation.z = (i - 2) * .4; } break; }
+    case 'chrysler': { [[.016, .05], [.012, .02], [.009, .012]].reduce((y, [w, h]) => { box(w, h, w, '#d6d2ca', 0, y, 0); return y + h; }, 0); lathe([[.0055, 0], [.0045, .006], [.0034, .012], [.002, .018], [.0004, .03], [0, .032]], '#dfe6ee', 0, .082, 0, 12, {metalness: .7, roughness: .2}); break; }
+    case 'brooklyn': { for (const x of [-.026, .026]) { box(.007, .04, .009, '#cdb995', x, 0, 0); box(.003, .012, .01, '#5d5470', x, .02, 0); } box(.09, .003, .007, '#9b8a6a', 0, .012, 0); for (const z of [-.004, .004]) { const c = new THREE.CatmullRomCurve3([[-.045, .014], [-.026, .04], [0, .018], [.026, .04], [.045, .014]].map(([x, y]) => new THREE.Vector3(x, y, z))); add(new THREE.TubeGeometry(c, 30, .0006, 4), '#8a8a8a'); } break; }
+    case 'flatiron': { const f = add(new THREE.CylinderGeometry(.016, .016, .05, 3), '#e2d2b4', 0, .025, 0); f.scale.z = .55; break; }
+    case 'skytree': { lathe([[.012, 0], [.007, .03], [.0045, .08], [.003, .12], [.001, .14], [0, .142]], '#e8edf3', 0, 0, 0, 12); for (const y of [.075, .105]) cyl(.007, .006, .006, '#cfd8e3', 0, y, 0, 16); break; }
+    case 'torii': { for (const x of [-.012, .012]) cyl(.0022, .0026, .034, '#d9533e', x, 0, 0, 10); box(.036, .003, .004, '#2b2546', 0, .034, 0); box(.03, .002, .003, '#d9533e', 0, .028, 0); break; }
+    case 'fuji': { lathe([[.055, 0], [.04, .012], [.02, .036], [.01, .05], [0, .052]], '#7f8fb8', 0, 0, 0, 14); lathe([[.0175, .036], [.01, .05], [0, .053]], '#fbfbff', 0, 0, 0, 14); break; }
+    case 'ponte25': case 'bosphorus': { const c = k === 'ponte25' ? '#d0553f' : '#eef1f5'; box(.11, .0025, .007, c, 0, .012, 0); for (const x of [-.032, .032]) for (const z of [-.003, .003]) box(.003, .05, .0026, c, x, 0, z); for (const z of [-.003, .003]) { const cv = new THREE.CatmullRomCurve3([[-.055, .016], [-.032, .049], [0, .018], [.032, .049], [.055, .016]].map(([x, y]) => new THREE.Vector3(x, y, z))); add(new THREE.TubeGeometry(cv, 40, .0007, 5), c); } break; }
+    case 'cristorei': { box(.016, .05, .012, '#e8e2d6'); cyl(.003, .004, .018, '#f3efe6', 0, .05, 0, 8); box(.016, .003, .003, '#f3efe6', 0, .064, 0); sph(.0025, '#f3efe6', 0, .071, 0); break; }
+    case 'elevador': { box(.01, .045, .01, '#5d5a6a'); for (let i = 0; i < 5; i++) box(.011, .001, .011, '#8a8796', 0, .008 * i + .004, 0); box(.012, .006, .012, '#5d5a6a', 0, .045, 0); box(.002, .002, .03, '#5d5a6a', 0, .046, .02); break; }
+    case 'fernsehturm': { cyl(.0035, .006, .06, '#eef0f3', 0, 0, 0, 12); sph(.009, '#c9ced6', 0, .066, 0, {metalness: .6, roughness: .25}); cyl(.0016, .0022, .016, '#eef0f3', 0, .074, 0, 8); cyl(.0006, .0012, .02, '#d9533e', 0, .09, 0, 6); break; }
+    case 'reichstag': { box(.05, .018, .03, '#d8cdb8'); for (const [x, z] of [[-.023, -.013], [.023, -.013], [-.023, .013], [.023, .013]]) box(.007, .024, .007, '#d8cdb8', x, 0, z); dome(.011, '#cfe6f2', 0, .018, 0, {metalness: .4, roughness: .1, transparent: true, opacity: .85}); break; }
+    case 'wall': { for (let i = 0; i < 6; i++) box(.008, .014, .003, ['#e98fb0', '#4aa3c4', '#e6c068', '#6fae6a', '#d9534f', '#8f6bd1'][i], -.022 + i * .0088, 0, 0); break; }
+    case 'canal': { add(new THREE.BoxGeometry(.07, .002, .012), '#5fa7c9', 0, .001, 0, {roughness: .2}); ['#8a4a3a', '#2f3a4a', '#a85f3a', '#5a4a3a', '#7a5a4a', '#3a4a5a'].forEach((c, i) => { const h = .018 + (i % 3) * .004; for (const z of [-.012, .012]) { box(.009, h, .008, c, -.028 + i * .011, 0, z); cone(.0064, .007, c, -.028 + i * .011, h, z, 4).rotation.y = Math.PI / 4; } }); break; }
+    case 'rijks': { box(.056, .02, .02, '#b5654a'); for (const x of [-.014, .014]) { box(.01, .034, .01, '#b5654a', x, 0, .004); cone(.007, .012, '#4d5a6a', x, .034, .004, 4).rotation.y = Math.PI / 4; } cone(.022, .01, '#4d5a6a', 0, .02, 0, 4).rotation.y = Math.PI / 4; break; }
+    case 'galata': { cyl(.009, .01, .045, '#d9c9a8', 0, 0, 0, 16); cyl(.0105, .0105, .004, '#cdbd9c', 0, .04, 0, 16); cone(.0105, .02, '#5d6b7a', 0, .045, 0, 16); break; }
     default: cyl(.004, .006, .05, '#f8f4ec');
   }
   g.scale.setScalar(1.25);
