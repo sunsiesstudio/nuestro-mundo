@@ -1,0 +1,74 @@
+// Papeles de regalo y la animación de abrir el regalo.
+
+const svg = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const star = (x, y, r, c) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
+const flower = (x, y, r, c, m) => [0, 72, 144, 216, 288].map(a => `<circle cx="${x + Math.cos(a * Math.PI / 180) * r}" cy="${y + Math.sin(a * Math.PI / 180) * r}" r="${r * .75}" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r * .55}" fill="${m}"/>`;
+
+export const PAPERS = [
+  {id: 'estrellas', name: 'Noche estrellada', bg: '#302b70', ribbon: '#e9c46a', bow: '#f3d88f',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">${star(12, 12, 6, '#f3d88f')}${star(36, 34, 4, '#f3d88f')}<circle cx="34" cy="10" r="1.4" fill="#fff"/><circle cx="8" cy="36" r="1.2" fill="#d9ccff"/><circle cx="24" cy="24" r="1" fill="#fff"/></svg>`)},
+  {id: 'flores', name: 'Flores rosas', bg: '#f5c6d4', ribbon: '#fffaf0', bow: '#ffffff',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44">${flower(11, 11, 4.2, '#fff', '#f2c14e')}${flower(33, 31, 3.6, '#e98fb0', '#fff')}<circle cx="34" cy="8" r="1.6" fill="#fff"/></svg>`)},
+  {id: 'lunares', name: 'Lunares menta', bg: '#b8e6c4', ribbon: '#e98fb0', bow: '#f5b3c8',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle cx="7.5" cy="7.5" r="4" fill="#fff"/><circle cx="22.5" cy="22.5" r="4" fill="#fff"/></svg>`)},
+  {id: 'rayas', name: 'Rayas lila', bg: '#d6c6f2', ribbon: '#7a64b4', bow: '#9a86d6',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path d="M-6 30L30 -6M-6 6L6 -6M18 30L30 18" stroke="#fff" stroke-width="5"/></svg>`)},
+  {id: 'hojas', name: 'Bosque élfico', bg: '#8fc59b', ribbon: '#e6c068', bow: '#f3d88f',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><ellipse cx="10" cy="10" rx="7" ry="3" fill="#5f9d74" transform="rotate(-35 10 10)"/><ellipse cx="30" cy="28" rx="7" ry="3" fill="#a9dcb6" transform="rotate(35 30 28)"/><circle cx="31" cy="9" r="1.5" fill="#f3d88f"/></svg>`)},
+  {id: 'cuadros', name: 'Vichy de fresa', bg: '#fbf1e3', ribbon: '#d9534f', bow: '#e67470',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><rect width="14" height="28" fill="#e98f8f" opacity=".35"/><rect width="28" height="14" fill="#e98f8f" opacity=".35"/></svg>`)},
+];
+export const paperById = id => PAPERS.find(p => p.id === id) || PAPERS[0];
+export const paperStyle = p => `background-color:${p.bg};background-image:${p.pat}`;
+
+function el(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.append(e); return e; }
+
+export function giftBox(paper, parent) {
+  const box = el('div', 'gift', parent);
+  box.style.setProperty('--rib', paper.ribbon); box.style.setProperty('--bow', paper.bow);
+  const body = el('div', 'g-body', box);
+  for (const side of ['l', 'r']) { const h = el('div', 'g-half ' + side, body); h.setAttribute('style', paperStyle(paper)); el('i', 'g-rib-v', h); el('i', 'g-rib-h', h); }
+  const lid = el('div', 'g-lid', box); lid.setAttribute('style', paperStyle(paper)); el('i', 'g-rib-v', lid);
+  const bow = el('div', 'g-bow', lid); el('i', 'l', bow); el('i', 'r', bow); el('i', 'k', bow);
+  return box;
+}
+
+export function playGift({paper, to, from, msg}) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const p = paperById(paper);
+  const ov = el('div', 'gift-ov', document.body);
+  const stage = el('div', 'gift-stage', ov);
+  el('p', 'gift-kicker', stage, to ? `Para ${to}` : 'Tienes un regalo');
+  const wrap = el('div', 'gift-wrap', stage);
+  const light = el('div', 'g-light', wrap);
+  const box = giftBox(p, wrap);
+  const hint = el('p', 'gift-hint', stage, 'Toca el regalo para abrirlo');
+  const env = el('div', 'env', stage); env.hidden = true;
+  const letter = el('div', 'letter', env);
+  if (to) el('p', 'l-to', letter, `Para ${to}`);
+  el('p', 'l-msg', letter, msg || 'Un mundo con todos nuestros sitios.');
+  if (from) el('p', 'l-from', letter, `De ${from}`);
+  el('div', 'env-back', env); el('div', 'env-front', env); el('div', 'env-flap', env);
+  const go = el('button', 'gift-go', stage, 'Ver nuestro mundo'); go.hidden = true;
+  return new Promise(resolve => {
+    let opened = false;
+    const open = () => {
+      if (opened) return; opened = true; hint.textContent = '';
+      box.classList.add('shake');
+      setTimeout(() => {
+        box.classList.add('open'); light.classList.add('on');
+        for (let i = 0; i < 46; i++) {
+          const c = el('i', 'confetti', wrap); const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170;
+          c.style.setProperty('--x', Math.cos(a) * d + 'px'); c.style.setProperty('--y', Math.sin(a) * d - 60 + 'px');
+          c.style.background = [p.ribbon, p.bow, '#fff', '#f3d88f', '#d6c6f2', '#f5c6d4'][i % 6]; c.style.animationDelay = Math.random() * .15 + 's';
+        }
+      }, reduce ? 0 : 520);
+      setTimeout(() => { wrap.classList.add('gone'); env.hidden = false; requestAnimationFrame(() => env.classList.add('in')); }, reduce ? 50 : 1500);
+      setTimeout(() => env.classList.add('open'), reduce ? 100 : 2150);
+      setTimeout(() => { go.hidden = false; requestAnimationFrame(() => go.classList.add('in')); }, reduce ? 150 : 2900);
+    };
+    wrap.onclick = open; wrap.tabIndex = 0; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'Abrir el regalo');
+    wrap.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') open(); };
+    go.onclick = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 700); resolve(); };
+  });
+}
