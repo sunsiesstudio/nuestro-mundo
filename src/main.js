@@ -587,7 +587,7 @@ $('#lForm').onsubmit=async e=>{e.preventDefault();const em=$('#lEmail').value.tr
   try{if(signUp)await signUpEmail(em,pw,$('#lName').value.trim());else await signInEmail(em,pw)}catch(err){$('#lMsg').textContent=authError(err)}$('#lGo').disabled=false};
 $('#lForgot').onclick=async()=>{const em=$('#lEmail').value.trim();if(!em){$('#lMsg').textContent='Escribe tu email y vuelve a tocar aquí.';return}
   try{await resetPassword(em);$('#lMsg').textContent='Te he enviado un email para cambiar la contraseña.'}catch(e){$('#lMsg').textContent=authError(e)}};
-$('#lLocal').onclick=()=>{$('#login').hidden=true;localStart&&localStart()};
+
 let localStart=null;
 async function startCloud(local){localStart=local;setSync('Conectando…');loginMode(false);
   await new Promise(res=>{let first=true;onUser(async u=>{

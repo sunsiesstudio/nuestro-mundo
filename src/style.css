@@ -279,3 +279,14 @@ body.gifting .top,body.gifting .dock,body.gifting .vinyl-wrap,body.gifting .gift
 .bar .giftbtn{width:50px}
 .giftbtn[hidden]{display:none}
 @media(max-width:430px){.add{font-size:15px;gap:6px}}
+/* login compacto, sin scroll */
+.login-card{padding:22px 22px 16px}
+.login-card h2{font-size:32px;margin:0 0 4px}
+.login-card .sub{margin:0 0 14px}
+.login-card .or{margin:14px 0 10px}
+.login-card .field{margin-bottom:10px}
+.login-card .status{min-height:0;margin:2px 0 6px}
+.login-card .primary.wide{min-height:50px}
+.login-links{justify-content:center;gap:4px 18px;margin-top:8px}
+.login-links button{min-height:40px;font-size:14px;font-weight:700;text-decoration:none;color:var(--soft)}
+#lSwitch{color:var(--ink);text-decoration:underline}
