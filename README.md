@@ -1,4 +1,4 @@
-# Nuestros lugares
+# Nuestro mundo
 
 Un pequeño mundo élfico en 3D para marcar los lugares donde habéis estado. Cada lugar que marcáis levanta un pueblo o una ciudad de torres blancas en medio del bosque, y su foto de recuerdo se queda flotando encima, colgada de un hilo dorado, dentro de un marco único.
 

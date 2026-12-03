@@ -62,7 +62,7 @@ export async function openWorld(user, {onPlaces, onMeta, onError}) {
   }
   if (!wid) {
     const ref = fs.doc(fs.collection(D, 'worlds'));
-    await fs.setDoc(ref, {title: 'Nuestros lugares', owner: user.uid, members: [user.uid], created: fs.serverTimestamp()});
+    await fs.setDoc(ref, {title: 'Nuestro mundo', owner: user.uid, members: [user.uid], created: fs.serverTimestamp()});
     await fs.setDoc(uref, {worldId: ref.id}, {merge: true});
     wid = ref.id;
   }

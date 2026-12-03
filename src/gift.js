@@ -33,10 +33,11 @@ export function giftBox(paper, parent) {
   return box;
 }
 
-export function playGift({paper, to, from, msg}) {
+export function playGift({paper, to, from, msg}, {onOpen} = {}) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const p = paperById(paper);
   const ov = el('div', 'gift-ov', document.body);
+  document.body.classList.add('gifting');
   const stage = el('div', 'gift-stage', ov);
   el('p', 'gift-kicker', stage, to ? `Para ${to}` : 'Tienes un regalo');
   const wrap = el('div', 'gift-wrap', stage);
@@ -44,6 +45,7 @@ export function playGift({paper, to, from, msg}) {
   const box = giftBox(p, wrap);
   const hint = el('p', 'gift-hint', stage, 'Toca el regalo para abrirlo');
   const env = el('div', 'env', stage); env.hidden = true;
+  for (let i = 0; i < 26; i++) { const s = el('i', 'gsparkle', ov); s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%'; s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's'; }
   const letter = el('div', 'letter', env);
   if (to) el('p', 'l-to', letter, `Para ${to}`);
   el('p', 'l-msg', letter, msg || 'Un mundo con todos nuestros lugares.');
@@ -63,12 +65,12 @@ export function playGift({paper, to, from, msg}) {
           c.style.background = [p.ribbon, p.bow, '#fff', '#f3d88f', '#d6c6f2', '#f5c6d4'][i % 6]; c.style.animationDelay = Math.random() * .15 + 's';
         }
       }, reduce ? 0 : 520);
-      setTimeout(() => { wrap.classList.add('gone'); env.hidden = false; requestAnimationFrame(() => env.classList.add('in')); }, reduce ? 50 : 1500);
+      setTimeout(() => { wrap.classList.add('gone'); env.hidden = false; requestAnimationFrame(() => env.classList.add('in')); ov.classList.add('see'); if (onOpen) onOpen(); }, reduce ? 50 : 1500);
       setTimeout(() => env.classList.add('open'), reduce ? 100 : 2150);
       setTimeout(() => { go.hidden = false; requestAnimationFrame(() => go.classList.add('in')); }, reduce ? 150 : 2900);
     };
     wrap.onclick = open; wrap.tabIndex = 0; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'Abrir el regalo');
     wrap.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') open(); };
-    go.onclick = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 700); resolve(); };
+    go.onclick = () => { ov.classList.add('out'); document.body.classList.remove('gifting'); setTimeout(() => ov.remove(), 700); resolve(); };
   });
 }

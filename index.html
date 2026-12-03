@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nuestros lugares</title>
+<title>Nuestro mundo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <div id="boot">Despertando el mundo…</div>
 
 <header class="top">
-  <button id="title" aria-label="Cambiar el nombre"><span id="titleTx">Nuestros lugares</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+  <button id="title" aria-label="Cambiar el nombre"><span id="titleTx">Nuestro mundo</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
   <div class="chips"><span class="chip" id="stats">0 lugares · 0 países</span><span class="chip dim" id="sync" hidden></span><button class="chip" id="acct" hidden>Cuenta</button></div>
 </header>
 
@@ -25,9 +25,9 @@
 
 <div class="login" id="login" hidden>
   <div class="login-card">
-    <p class="login-kicker">Nuestros lugares</p>
+    <p class="login-kicker">Nuestro mundo</p>
     <h2 id="lTitle">Entrar</h2>
-    <p class="sub">Vuestro mundo se guarda en vuestra cuenta y lo veis desde cualquier móvil u ordenador.</p>
+    <p class="sub">Tu mundo se guarda en tu cuenta y lo ves desde cualquier móvil u ordenador.</p>
     <button class="gbtn" id="lGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Seguir con Google</button>
     <div class="or"><span>o con tu email</span></div>
     <form id="lForm">
@@ -45,7 +45,7 @@
 <div class="place-banner" id="placeBanner">Toca el lugar exacto <button id="cancelPlace">Cancelar</button></div>
 
 <nav class="dock">
-  <div class="empty" id="empty" hidden>Aún no hay ningún lugar. Añadid el primero y su foto se quedará flotando encima, en su rincón del mundo.</div>
+  <div class="empty" id="empty" hidden>Añade tu primer lugar y su foto flotará encima.</div>
   <div class="bar">
     <button class="add" id="addBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Añadir lugar</button>
     <button class="mem" id="listBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="m5 16 4-4 3 3 3-4 4 5"/></svg><span class="memtx">Recuerdos</span> <b id="count">0</b></button>
@@ -57,13 +57,19 @@
 
 <section class="sheet" id="addSheet" aria-label="Añadir un lugar">
   <div class="grab"></div>
-  <div class="head"><h2>¿Dónde habéis estado?</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+  <div class="head"><h2>¿Dónde has estado?</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub">Busca una ciudad, un pueblo o una aldea.</p>
-  <input type="search" id="q" placeholder="Manresa, Kioto, Oaxaca…" autocomplete="off" enterkeyhint="search">
+  <input type="search" id="q" placeholder="Londres, Nueva York, París…" autocomplete="off" enterkeyhint="search">
   <div class="status" id="qStatus"></div>
   <div class="prog" id="qProg" hidden><i></i></div>
   <ul class="results" id="results"></ul>
-  <button class="alt" id="mapPick"><span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6f6892" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>¿No sale en la lista?<small>Márcalo tocando el mapa</small></span></button>
+  <button class="alt" id="coordToggle"><span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6f6892" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>¿No sale en la lista?<small>Añádelo con sus coordenadas</small></span></button>
+  <form class="coords" id="coordForm" hidden>
+    <label class="field"><span>Coordenadas</span><input type="text" id="coordIn" inputmode="decimal" placeholder="41.3874, 2.1686" autocomplete="off"></label>
+    <p class="hint">En Google Maps, mantén pulsado el sitio y copia los números que salen arriba.</p>
+    <div class="status" id="coordMsg"></div>
+    <button class="primary wide" type="submit">Continuar</button>
+  </form>
   <p class="credit">Lugares: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) · Costas: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></p>
 </section>
 
@@ -74,8 +80,8 @@
   <button type="button" class="pick" id="pick"></button>
   <input type="file" id="file" accept="image/*" hidden>
   <label class="field"><span>Nombre</span><input type="text" id="eName" placeholder="Nombre del lugar"></label>
-  <label class="field"><span>Cuándo fuisteis</span><input type="date" id="eDate"></label>
-  <label class="field"><span>Nota</span><textarea id="eNote" placeholder="Lo que no queréis olvidar de este lugar"></textarea></label>
+  <label class="field"><span>Cuándo fuiste</span><input type="date" id="eDate"></label>
+  <label class="field"><span>Nota</span><textarea id="eNote" placeholder="Lo que no quieres olvidar de este lugar"></textarea></label>
   <div class="status" id="eStatus"></div>
   <div class="actions"><button class="ghost" data-close>Cancelar</button><button class="primary" id="eSave">Guardar</button></div>
 </section>
@@ -85,6 +91,7 @@
   <button class="x abs" data-close aria-label="Cerrar">✕</button>
   <div class="vtop">
     <div class="vframe"><img id="vFrame" alt=""><button class="reroll" id="vReroll" aria-label="Otro marco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Otro marco</button></div>
+    <button class="adjust" id="vAdjust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Ajustar foto</button>
     <div class="vinfo">
       <h2 id="vName"></h2>
       <p class="sub" id="vSub"></p>
@@ -94,6 +101,15 @@
   <p class="note" id="vNote"></p>
   <div class="actions" id="vActions"><button class="ghost" id="vClose">Ver de cerca</button><button class="primary" id="vEdit">Editar</button></div>
   <button class="danger" id="vDel">Quitar este lugar</button>
+</section>
+
+<section class="sheet" id="adjSheet" aria-label="Ajustar foto">
+  <div class="grab"></div>
+  <div class="head"><h2>Ajustar foto</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+  <p class="sub">Arrastra la foto para moverla. Pellizca o usa la barra para hacer zoom.</p>
+  <div class="adjwrap"><canvas id="adjCv" aria-label="Foto dentro del marco"></canvas></div>
+  <label class="field"><span>Zoom</span><input type="range" id="adjZoom" min="1" max="4" step="0.01" value="1"></label>
+  <div class="actions"><button class="ghost" id="adjReset">Centrar</button><button class="primary" id="adjSave">Guardar</button></div>
 </section>
 
 <section class="sheet" id="listSheet" aria-label="Recuerdos">
@@ -106,9 +122,9 @@
 <section class="sheet" id="musicSheet" aria-label="Música">
   <div class="grab"></div>
   <div class="head"><h2>Música</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
-  <p class="now" id="mNow">Elige una canción para vuestro mundo.</p>
+  <p class="now" id="mNow">Elige una canción para tu mundo.</p>
   <div class="songs" id="songs"></div>
-  <div class="opt"><h3>Una canción vuestra</h3><p>Sube un archivo de audio (mp3, m4a…) y el vinilo bailará con ella.</p><button class="small soft" id="mFileBtn">Elegir archivo</button><input type="file" id="mFile" accept="audio/*" hidden></div>
+  <div class="opt"><h3>Tu propia canción</h3><p>Sube un archivo de audio (mp3, m4a…) y el vinilo bailará con ella.</p><button class="small soft" id="mFileBtn">Elegir archivo</button><input type="file" id="mFile" accept="audio/*" hidden></div>
   <div class="actions"><button class="ghost" id="mStop" hidden>Parar la música</button></div>
   <div class="status" id="mStatus"></div>
 </section>
@@ -116,7 +132,7 @@
 <section class="sheet" id="giftSheet" aria-label="Regalar este mundo">
   <div class="grab"></div>
   <div class="head"><h2>Regalar este mundo</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
-  <p class="sub">Elige el papel y escribe la dedicatoria. Quien lo abra verá primero el regalo envuelto, luego la carta y después vuestro mundo.</p>
+  <p class="sub">Elige un papel bonito y escríbele algo.</p>
   <div class="papers" id="papers"></div>
   <div class="preview" id="gPreview"></div>
   <div class="envform">
@@ -132,7 +148,7 @@
   <div class="grab"></div>
   <div class="head"><h2>Cuenta</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub" id="aWho"></p>
-  <div class="opt"><h3>Invitar a vuestro mundo</h3><p>Crea un enlace para que otra persona entre con su cuenta y pueda añadir lugares y fotos con vosotros.</p><button class="small soft" id="aInvite">Crear enlace de invitación</button><div id="aResult"></div></div>
+  <div class="opt"><h3>Invitar a tu mundo</h3><p>Crea un enlace para que otra persona entre con su cuenta y pueda añadir lugares y fotos contigo.</p><button class="small soft" id="aInvite">Crear enlace de invitación</button><div id="aResult"></div></div>
   <button class="danger" id="aOut">Cerrar sesión</button>
 </section>
 

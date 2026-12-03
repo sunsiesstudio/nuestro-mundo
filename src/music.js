@@ -22,11 +22,11 @@ export function initMusic({openSheet, loadSong, saveSong, saveChoice}) {
       return true;
     } catch (e) { ctx = null; return false; }
   }
-  const nameOf = c => !c ? '' : c.kind === 'song' ? (SONGS.find(s => s.id === c.id) || {}).name || '' : (c.name || 'Vuestra canción');
+  const nameOf = c => !c ? '' : c.kind === 'song' ? (SONGS.find(s => s.id === c.id) || {}).name || '' : (c.name || 'Tu canción');
   function ui() {
     disc.classList.toggle('on', playing); disc.setAttribute('aria-label', playing ? 'Pausar música' : 'Poner música');
     label.textContent = choice ? nameOf(choice) : 'Música';
-    $('#mNow').textContent = choice ? (playing ? 'Suena: ' : 'En pausa: ') + nameOf(choice) : 'Elige una canción para vuestro mundo.';
+    $('#mNow').textContent = choice ? (playing ? 'Suena: ' : 'En pausa: ') + nameOf(choice) : 'Elige una canción para tu mundo.';
     $('#mStop').hidden = !playing;
     document.querySelectorAll('#songs button').forEach(b => b.setAttribute('aria-pressed', !!(choice && choice.kind === 'song' && choice.id === b.dataset.id)));
     $('#mFileBtn').textContent = choice && choice.kind === 'file' ? 'Cambiar canción' : 'Elegir archivo';
@@ -68,13 +68,17 @@ export function initMusic({openSheet, loadSong, saveSong, saveChoice}) {
     const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
     if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const cx = W / 2, cy = H / 2 + 11, r0 = W * .34;
-    if (playing && an) an.getByteFrequencyData(data);
+    const cx = W / 2, cy = H / 2, r0 = W * .34;
+    let live = false;
+    if (playing && an) { an.getByteFrequencyData(data); for (let i = 0; i < data.length; i++) if (data[i] > 2) { live = true; break; } }
+    const t = performance.now() / 1000;
     for (let i = 0; i < N; i++) {
       const k = i < N / 2 ? i : N - 1 - i; // mirror so lows sit at the top and bottom
-      const v = playing && data ? data[Math.min(data.length - 1, Math.floor(k / (N / 2) * data.length * .7))] / 255 : 0;
+      // Some phones (iOS Safari) can return silence from the analyser: then animate to a soft beat instead.
+      const v = !playing ? 0 : live ? data[Math.min(data.length - 1, Math.floor(k / (N / 2) * data.length * .7))] / 255
+        : .25 + .3 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.4)), 4) * (1 - k / N) + .18 * Math.abs(Math.sin(t * 2.6 + i * 1.3) * Math.sin(t * 1.1 + i * .7));
       lv[i] += (v - lv[i]) * .3;
-      const a = i / N * Math.PI * 2 - Math.PI / 2, len = 2 + lv[i] * W * .17;
+      const a = i / N * Math.PI * 2 - Math.PI / 2, len = 2 + lv[i] * W * .15;
       g.strokeStyle = `hsla(${262 + lv[i] * 80 + k * 2},85%,${80 - lv[i] * 12}%,${.3 + lv[i] * .7})`;
       g.lineWidth = 3; g.lineCap = 'round'; g.beginPath();
       g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * (r0 + len), cy + Math.sin(a) * (r0 + len)); g.stroke();
