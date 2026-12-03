@@ -276,3 +276,6 @@ body.gifting .top,body.gifting .dock,body.gifting .vinyl-wrap,body.gifting .gift
 #giftSheet .envform textarea{min-height:84px;font-size:19px}
 #giftSheet .status{min-height:0;margin:4px 0}
 #giftSheet .actions{margin-top:6px}
+.bar .giftbtn{width:50px}
+.giftbtn[hidden]{display:none}
+@media(max-width:430px){.add{font-size:15px;gap:6px}}
