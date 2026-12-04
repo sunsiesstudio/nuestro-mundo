@@ -1,6 +1,6 @@
 // Monumentos característicos de ciudades de más de un millón de habitantes (área metropolitana), hechos con formas simples. Cada uno se construye
 // con el eje Y hacia arriba y la base en y = 0. Aparecen cuando marcáis un lugar
-// a menos de `r` radianes (1 radián ≈ 6.371 km) del monumento.
+// a menos de 5 km (0,00079 rad) del centro.
 
 export const LANDMARKS = [
   {k: 'parthenon', name: 'Partenón', lat: 37.9715, lon: 23.7267},
@@ -94,7 +94,7 @@ export const CITY_SETS = [
 // Cada monumento suelto de LANDMARKS cuenta como una ciudad con un solo monumento.
 export function citySets() {
   const near = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) < 1.2;
-  return [...CITY_SETS.map(c => ({...c, r: c.r || .005})), ...LANDMARKS.filter(L => !CITY_SETS.some(c => near(c, L))).map(L => ({city: L.name, lat: L.lat, lon: L.lon, r: L.r || .006, items: [[L.k, L.name]]}))];
+  return [...CITY_SETS.map(c => ({...c, r: .00079})), ...LANDMARKS.filter(L => !CITY_SETS.some(c => near(c, L))).map(L => ({city: L.name, lat: L.lat, lon: L.lon, r: .00079, items: [[L.k, L.name]]}))];
 }
 
 export function buildLandmark(k, THREE) {
