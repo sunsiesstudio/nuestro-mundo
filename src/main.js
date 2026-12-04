@@ -534,7 +534,7 @@ renderer.setAnimationLoop(()=>{
   const gt=document.body.classList.contains('gifting')?giftLift:0;if(Math.abs(gt-giftLiftNow)>.0005||(giftLiftNow&&!camera.view)){giftLiftNow+=(gt-giftLiftNow)*.06;const w=wrap.clientWidth,h=wrap.clientHeight;
     if(Math.abs(giftLiftNow)<.001&&gt===0){giftLiftNow=0;camera.clearViewOffset()}else camera.setViewOffset(w,h,0,h*giftLiftNow,w,h)}
   for(const [id,m] of marks){const bob=reduce?0:Math.sin(t*1.4+m.ph)*.006;m.spr.position.copy(m.top).addScaledVector(m.n,bob);
-    m.g.visible=!closeMode;const k=id===selected?1.3:1;const fade=closeMode?0:Math.min(1,Math.max(0,(m.n.dot(camDir)+.05)*4))*ss(1.2,1.42,camera.position.length());m.spr.material.opacity=fade;m.spr.visible=fade>0;
+    m.g.visible=!closeMode;const k=id===selected?1.3:1;const fade=closeMode?0:Math.min(1,Math.max(0,(m.n.dot(camDir)+.05)*4))*ss(1.27,1.42,camera.position.length());m.spr.material.opacity=fade;m.spr.visible=fade>0;
     const zf=Math.min(1,Math.max(.6,(camera.position.length()-1)/2.4));const s=m.spr.scale.x+(.16*k*zf-m.spr.scale.x)*.15;m.spr.scale.set(s,s*FH/FW,1)}
   layoutMarks();
   renderer.render(scene,camera)});
@@ -568,7 +568,7 @@ function exitClose(instant){if(!closeMode)return;if(fine){scene.remove(fine);fin
   if(instant){camera.position.copy(to);camera.up.set(0,1,0);camera.lookAt(0,0,0);done();return}
   tween={from:camera.position.clone(),to,lookFrom:lc,lookTo:new THREE.Vector3(),upFrom:camera.up.clone(),upTo:new THREE.Vector3(0,1,0),t0:performance.now(),ms:reduce?1:1400,done}}
 function flyTo(lat,lon){if(closeMode)exitClose(true);controls.autoRotate=false;const d0=camera.position.length();
-  fly={from:camera.position.clone().normalize(),to:ll2v(lat-6,lon).normalize(),d0,d1:Math.min(d0,Math.max(2.5,fit*.48)),t0:performance.now(),ms:reduce?1:1200}}
+  fly={from:camera.position.clone().normalize(),to:ll2v(lat-6,lon).normalize(),d0,d1:1.24,t0:performance.now(),ms:reduce?1:1200}}
 
 /* ---------- picking ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null,placing=false,lastTap=0;
@@ -734,29 +734,37 @@ const openRename=()=>{if(!canWrite)return;$('#nName').value=$('#titleTx').textCo
 $('#aRename').onclick=openRename;
 $('#nSave').onclick=async()=>{const t=$('#nName').value.trim().slice(0,60);if(!t)return;setTitle(t);closeSheets();saveMeta({title:t})};
 
-let editing=null,pending=null,viewing=null,editCrop=null;
+let editing=null,pending=null,viewing=null,editCrop=null,editFrame=null;
 const camIcon='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function setPick(src){const b=$('#pick');b.classList.toggle('has',!!src);b.innerHTML=src?'':camIcon+'Añadir la foto del recuerdo';
   if(src){const im=document.createElement('img');im.src=src;im.alt='';const c=document.createElement('span');c.className='chg';c.textContent='Cambiar foto';b.append(im,c)}}
-function openEdit(p,isNew){editing=p;pending=null;editCrop=null;
+function openEdit(p,isNew){editing=p;pending=null;editCrop=null;editFrame=null;if(!p.id&&!p.tmpId)p.tmpId='p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   $('#eTitle').textContent=isNew?'Nuevo lugar':'Editar lugar';$('#eSub').textContent=placeSub(p)||(isNew?'Ponle nombre a este rincón':'');
   $('#eName').value=p.name||'';$('#eDate').value=p.date||'';$('#eNote').value=p.note||'';$('#eStatus').textContent='';
-  $('#eSave').disabled=false;$('#eSave').textContent='Guardar';setPick(isNew?'':photoSrc(p));$('#eAdjust').hidden=!photoSrc(p)||isNew;openSheet('#editSheet')}
-$('#pick').onclick=()=>$('#file').click();
+  $('#eSave').disabled=false;$('#eSave').textContent='Guardar';renderEditPhoto();openSheet('#editSheet')}
+// En Editar se ve la foto ya dentro de su marco, y debajo: cambiar marco, cambiar foto, ajustar foto
+let editPrev=0;
+async function renderEditPhoto(){const e=editing;if(!e)return;const tok=++editPrev;const src=pending?pending.toDataURL('image/jpeg',.85):photoSrc(e);const b=$('#pick');
+  $('#eTools').hidden=!src;if(!src){b.classList.remove('framed');setPick('');return}
+  const q={...e,id:e.id||e.tmpId,name:$('#eName').value.trim()||e.name||'',photoUrl:pending?'':e.photoUrl,photoId:pending?'':e.photoId,photoData:pending?src:e.photoData,crop:editCrop||(pending?undefined:e.crop),frame:editFrame||e.frame};
+  try{const f=await frameFor(q);if(tok!==editPrev)return;b.classList.add('framed','has');b.innerHTML='';const im=document.createElement('img');im.alt='';im.src=f.png;b.append(im)}catch(err){setPick(src)}}
+$('#pick').onclick=()=>{if(!$('#pick').classList.contains('framed'))$('#file').click()};
+$('#ePhoto').onclick=()=>$('#file').click();
+$('#eFrame').onclick=()=>{editFrame=Math.random().toString(36).slice(2,8);renderEditPhoto()};
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const url=URL.createObjectURL(f);const im=new Image();im.src=url;await im.decode();const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));
     const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    pending=c;editCrop=null;setPick(c.toDataURL('image/jpeg',.8));$('#eAdjust').hidden=false}catch(err){$('#eStatus').textContent='No he podido leer esa imagen. Prueba con otra.'}};
+    pending=c;editCrop=null;renderEditPhoto()}catch(err){$('#eStatus').textContent='No he podido leer esa imagen. Prueba con otra.'}};
 $('#eSave').onclick=async()=>{const p=editing;if(!p)return;const name=$('#eName').value.trim();if(!name){$('#eStatus').textContent='Ponle un nombre al lugar.';$('#eName').focus();return}
   const b=$('#eSave');b.disabled=true;b.textContent='Guardando…';$('#eStatus').textContent='';
-  const out={...p,id:p.id||('p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,date:$('#eDate').value,note:$('#eNote').value.trim(),by:p.by||uid||'',byName:p.byName||myName()};
+  const out={...p,id:p.id||p.tmpId||('p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,date:$('#eDate').value,note:$('#eNote').value.trim(),by:p.by||uid||'',byName:p.byName||myName()};
   let newPhoto;
   try{if(pending&&cloud){newPhoto=compress(pending,1280,900000);out.photoData=newPhoto}
     else if(pending){
       let done=false;if(coll&&assets){try{const blob=await new Promise(r=>pending.toBlob(r,'image/jpeg',.86));const a=await assets.upload(blob);if(out.photoId&&out.photoId!==a.id){try{await assets.delete(out.photoId)}catch(e){}}out.photoId=a.id;delete out.photoData;done=true}catch(e){}}
       if(!done){let c=pending;const s=Math.min(1,(coll?720:1200)/Math.max(c.width,c.height));if(s<1){const n=document.createElement('canvas');n.width=Math.round(c.width*s);n.height=Math.round(c.height*s);n.getContext('2d').drawImage(c,0,0,n.width,n.height);c=n}
         out.photoData=c.toDataURL('image/jpeg',.72);delete out.photoId}}
-    if(pending)delete out.crop;if(editCrop)out.crop={...editCrop};
+    if(pending)delete out.crop;if(editCrop)out.crop={...editCrop};if(editFrame)out.frame=editFrame;delete out.tmpId;
     await savePlace(out,newPhoto);selected=out.id;closeSheets();flyTo(out.lat,out.lon)}
   catch(e){b.disabled=false;b.textContent='Guardar';$('#eStatus').textContent=e&&e.code==='quota_exceeded'?'Se ha llenado el espacio de guardado.':e&&e.code==='no-world'?'No se ha podido abrir tu mundo. Recarga la página y vuelve a probar.':saveErr(e)}};
 function compress(c,max,limit){let q=.82,m=max,url='';for(let i=0;i<8;i++){const s=Math.min(1,m/Math.max(c.width,c.height));const n=document.createElement('canvas');n.width=Math.round(c.width*s);n.height=Math.round(c.height*s);n.getContext('2d').drawImage(c,0,0,n.width,n.height);url=n.toDataURL('image/jpeg',q);if(url.length<limit)break;q=Math.max(.5,q-.08);m=Math.round(m*.85)}return url}
@@ -804,7 +812,7 @@ function drawAdj(){if(!adj)return;const cv=$('#adjCv');drawFrame({...adj.p,crop:
   cv.addEventListener('wheel',e=>{if(!adj)return;e.preventDefault();adj.crop.z=Math.min(4,Math.max(1,adj.crop.z*(e.deltaY<0?1.06:1/1.06)));$('#adjZoom').value=adj.crop.z;drawAdj()},{passive:false})}
 $('#adjZoom').oninput=e=>{if(!adj)return;adj.crop.z=+e.target.value;drawAdj()};
 $('#adjReset').onclick=()=>{if(!adj)return;adj.crop={x:0,y:0,z:1};$('#adjZoom').value=1;drawAdj()};
-$('#adjSave').onclick=async()=>{if(!adj)return;if(adj.inEdit){editCrop={...adj.crop};adj=null;openSheet('#editSheet');return}const p=adj.p;p.crop={...adj.crop};const pl=places.find(x=>x.id===p.id);if(pl)pl.crop=p.crop;
+$('#adjSave').onclick=async()=>{if(!adj)return;if(adj.inEdit){editCrop={...adj.crop};adj=null;openSheet('#editSheet');renderEditPhoto();return}const p=adj.p;p.crop={...adj.crop};const pl=places.find(x=>x.id===p.id);if(pl)pl.crop=p.crop;
   const b=$('#adjSave');b.disabled=true;try{await savePlace(p)}catch(e){toast(saveErr(e),'err',0)}b.disabled=false;adj=null;syncMarks();openView(p)};
 $('#vAdjust').onclick=()=>{if(viewing)openAdjust(viewing)};
 // Ajustar la foto se hace desde Editar
@@ -902,7 +910,7 @@ async function startCloud(local){localStart=local;setSync('Conectando…');login
 async function migrateLocal(){try{const loc=await localRead();if(!loc.length||places.length)return;setSync('Subiendo los lugares de este navegador…');
   for(const p of loc){if(p&&p.id&&typeof p.lat==='number')await savePlace({...p,by:cloudUser.uid,byName:myName()},p.photoData||undefined)}
   await idb.set('places',[]);setSync('')}catch(e){setSync('')}}
-$('#acct').onclick=()=>{$('#aWho').textContent=cloudUser?(cloudUser.displayName?cloudUser.displayName+' · ':'')+(cloudUser.email||''):'';$('#aResult').replaceChildren();openSheet('#acctSheet')};
+$('#acct').onclick=()=>{$('#aWho').textContent=cloudUser?(cloudUser.displayName?cloudUser.displayName+' · ':'')+(cloudUser.email||''):'';$('#aResult').replaceChildren();$('#aWorldName').textContent=$('#titleTx').textContent;openSheet('#acctSheet')};
 $('#aInvite').onclick=async()=>{if(!cloud)return;const res=$('#aResult');res.replaceChildren();try{const code=await cloud.invite();showLink(res,location.origin+location.pathname+'#unirse='+code,'Únete a nuestro mundo','Enviar invitación')}catch(e){const p=document.createElement('p');p.className='status';p.textContent='No se ha podido crear la invitación.';res.append(p)}};
 $('#aOut').onclick=async()=>{if(pendingSaves>0){toast('Espera un momento, aún estoy guardando.','busy');return}closeSheets();await signOut();toast('Sesión cerrada')};
 const emailUser=()=>cloudUser&&!cloudUser.providerData.some(p=>p.providerId==='google.com');
