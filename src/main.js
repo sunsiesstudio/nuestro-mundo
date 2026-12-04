@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612041930';
-import {createFog} from './fog.js?v=202612041930';
-import {citySets,buildLandmark} from './landmarks.js?v=202612041930';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041930';
+import {LAND} from './land.js?v=202612041933';
+import {createFog} from './fog.js?v=202612041933';
+import {citySets,buildLandmark} from './landmarks.js?v=202612041933';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041933';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612041930';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041930';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041930';
+import {initMusic} from './music.js?v=202612041933';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041933';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041933';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -259,9 +259,18 @@ function setFor(p){const n=ll2v(p.lat,p.lon).normalize();let best=null,bd=1e9;fo
 const lmBox=new THREE.Box3(),lmSize=new THREE.Vector3();
 // Caja solo de las piezas sólidas (sin los halos de luz), para que las casas se peguen de verdad al monumento
 function solidBox(g,box){box.makeEmpty();g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);box.union(b)}});return box}
+// Las paredes que tocan el suelo se alargan hacia abajo: así en terreno con pendiente no se ve el hueco bajo el edificio
+const _mi=new THREE.Matrix4(),_mr=new THREE.Matrix4(),_v=new THREE.Vector3(),_bb=new THREE.Box3();
+function sinkBase(g){g.updateMatrixWorld(true);solidBox(g,_bb);const y0=_bb.min.y,h=_bb.max.y-y0,cut=y0+Math.max(.0008,h*.02),drop=Math.max(.02,h*.15);
+  const gi=new THREE.Matrix4().copy(g.matrixWorld).invert();
+  g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;_mr.multiplyMatrices(gi,o.matrixWorld);_mi.copy(_mr).invert();
+    const pa=o.geometry.attributes.position;let hit=false;for(let i=0;i<pa.count;i++){_v.fromBufferAttribute(pa,i).applyMatrix4(_mr);if(_v.y<cut){hit=true;break}}if(!hit)return;
+    o.geometry=o.geometry.clone();const q=o.geometry.attributes.position;
+    for(let i=0;i<q.count;i++){_v.fromBufferAttribute(q,i).applyMatrix4(_mr);if(_v.y<cut){_v.y-=drop;_v.applyMatrix4(_mi);q.setXYZ(i,_v.x,_v.y,_v.z)}}
+    q.needsUpdate=true;o.geometry.computeBoundingBox();o.geometry.computeBoundingSphere()})}
 function monFor(p,S){return S.items.find(it=>it[0]===p.mon)||S.items[0]}
 function layoutSet(S,p){const c=ll2v(S.lat,S.lon).normalize();const r=mulb(hash(S.city));const placed=[];
-  for(const [key,name] of [monFor(p,S)]){const g=HEROES.has(key)?buildHero(key,THREE):elvenBase(key,buildLandmark(key,THREE),THREE);g.scale.multiplyScalar(.72);solidBox(g,lmBox);lmBox.getSize(lmSize);const fr=Math.max(lmSize.x,lmSize.z)/2+.004;
+  for(const [key,name] of [monFor(p,S)]){const g=HEROES.has(key)?buildHero(key,THREE):elvenBase(key,buildLandmark(key,THREE),THREE);g.scale.multiplyScalar(.72);sinkBase(g);solidBox(g,lmBox);lmBox.getSize(lmSize);const fr=Math.max(lmSize.x,lmSize.z)/2+.004;
     let pos=null;
     // el monumento principal busca tierra firme: si su planta pisa el mar, se mueve tierra adentro lo justo
     if(!placed.length){const dry=(x,y)=>{for(let k=0;k<=12;k++){const a=k/12*6.283,rr=k?fr*1.1:0;if(surf(offs(c,x+Math.cos(a)*rr,y+Math.sin(a)*rr)).L<.55)return false}return true};
