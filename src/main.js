@@ -120,7 +120,7 @@ const onLand=d=>{const {lat,lon}=v2ll(d);return landAt(lat,lon)>.55};const onLan
 let B,glows,centers=[];
 const roofCols=['#b9a6e6','#e9a3b8','#7fc8c4','#e6c068','#8fb3e6','#f0b9a0'].map(c=>new THREE.Color(c)),wallCols=['#fbf6ec','#f3ead9','#f6eef8','#eef4f1'].map(c=>new THREE.Color(c));
 const domeCols=['#e6c068','#9fd6cf','#c9b6ef','#f0b9c8'].map(c=>new THREE.Color(c));
-const TIER=[{sp:.018,g:.0056,fill:.55,t:[1,1],th:[.02,.014],d:0},{sp:.04,g:.0056,fill:.72,t:[4,6],th:[.034,.028],d:1},{sp:.054,g:.0056,fill:.78,t:[7,10],th:[.045,.04],d:2},{sp:.07,g:.0056,fill:.82,t:[12,16],th:[.058,.055],d:3}];let townAvoid=null;const avoided=d=>townAvoid&&townAvoid.some(l=>d.distanceTo(l.n)<(l.fr||.02)-.0015);
+const TIER=[{sp:.024,g:.0062,fill:.72,t:[1,1],th:[.02,.014],d:0},{sp:.04,g:.0056,fill:.72,t:[4,6],th:[.034,.028],d:1},{sp:.054,g:.0056,fill:.78,t:[7,10],th:[.045,.04],d:2},{sp:.07,g:.0056,fill:.82,t:[12,16],th:[.058,.055],d:3}];let townAvoid=null;const avoided=d=>townAvoid&&townAvoid.some(l=>d.distanceTo(l.n)<(l.fr||.02)-.0015);
 let rnd2=rnd;const ri=([a,b])=>a+Math.floor(rnd2()*(b-a+1));
 function put(arr,d,s,yaw,extra){const r=Math.max(surf(d).r,WATER);const o={p:d.clone().multiplyScalar(r),n:d,s,yaw,r,...extra};arr.push(o);return o}
 const C3=a=>a.map(c=>new THREE.Color(c));
@@ -131,18 +131,21 @@ const STY={
   paris:{walls:C3(['#f6efe0','#f1e7d4','#fbf6ec']),roofs:C3(['#a7b6d6','#b4c2de','#9fb0d0']),caps:C3(['#a7b6d6','#c9d4e8']),roof:'mansard',spires:.4,tall:1.2,domes:1},
   modern:{walls:C3(['#dfeaf5','#e8eef6','#d6e4f0','#f1f1f6','#e6e0f0']),roofs:C3(['#b9a6e6','#9fc2d8','#e9a3b8']),caps:C3(['#c9d6ea','#e6e0f0']),roof:'gable',spires:.5,tall:1.8,domes:.3},
   asia:{walls:C3(['#fbf6ee','#f3ece2','#eef2f6']),roofs:C3(['#9f8fd0','#7fc0b0','#ec9a8a','#8fb3e6']),caps:C3(['#ec9a8a','#9f8fd0']),roof:'pyr',spires:.5,tall:1.6,domes:.3},
+  central:{walls:C3(['#f6e2c4','#f2d0c8','#e6ecd4','#f6ead2','#e8dcef','#f3d9b0']),roofs:C3(['#e59b7a','#e98f7a','#d98a6e']),caps:C3(['#efe2cc']),roof:'gable',spires:.4,tall:1.2,domes:.6},
+  brick:{walls:C3(['#e9bfa8','#e6b49c','#efcbb6','#f2e2cc','#e2b8a6']),roofs:C3(['#9aa6c8','#a9b3d6','#8f9fc0']),caps:C3(['#c9d0e6']),roof:'gable',spires:.4,tall:1.4,domes:.3},
+  oxford:{walls:C3(['#ecd9b4','#f0dfbe','#e8d2a8']),roofs:C3(['#9aa6c8','#a9b3d6']),caps:C3(['#ecd9b4']),roof:'gable',spires:1,tall:1.1,domes:.5},
   eixample:{walls:C3(['#f3e4cc','#efd9bf','#f6ead8','#ead6c2','#f2dcc8']),roofs:C3(['#e59b7a']),caps:C3(['#efe2cc','#e6d3b8']),roof:'flat',spires:0,tall:1.5,domes:0,noSpire:1,deco:'trencadis'},
   andalus:{walls:C3(['#fdfbf6','#f8f2e6','#fbf6ee']),roofs:C3(['#e59b7a']),caps:C3(['#f3ead8','#efd9a8']),roof:'flat',spires:0,tall:1.1,domes:.5,noSpire:1,deco:'terrace'},
   nyc:{walls:C3(['#f1e2d4','#e8d6c8','#efe6dc','#e2e6ee','#f4ecdf']),roofs:C3(['#b9a6e6']),caps:C3(['#e6dfd6','#d6d0e0']),roof:'flat',spires:0,tall:2.2,domes:0,noSpire:1,deco:'watertower'},
   desert:{walls:C3(['#f6e6c4','#f1dcb8','#fbf1dc','#f3e2c6']),roofs:C3(['#e6c890']),caps:C3(['#ecd8b0','#e6c068','#e9cfa4']),roof:'flat',spires:.4,tall:1.2,domes:3},
 };
 const SCC={ES:'med',IT:'med',PT:'med',GR:'med',HR:'med',MT:'med',CY:'med',MX:'med',AR:'med',CL:'med',CO:'med',PE:'med',BR:'med',CU:'med',UY:'med',
-  GB:'north',IE:'north',NL:'north',BE:'north',DE:'north',DK:'north',SE:'north',NO:'north',FI:'north',PL:'north',CZ:'north',AT:'north',CH:'north',IS:'north',RU:'north',UA:'north',HU:'north',EE:'north',LV:'north',LT:'north',
+  GB:'brick',IE:'north',NL:'north',BE:'north',DE:'north',DK:'north',SE:'north',NO:'north',FI:'north',PL:'central',CZ:'central',AT:'north',CH:'north',IS:'north',RU:'north',UA:'north',HU:'north',EE:'north',LV:'north',LT:'north',
   FR:'paris',LU:'paris',MC:'paris',
   US:'modern',CA:'modern',AU:'modern',NZ:'modern',SG:'modern',AE:'modern',QA:'modern',
   JP:'asia',CN:'asia',KR:'asia',TW:'asia',HK:'asia',VN:'asia',TH:'asia',MY:'asia',ID:'asia',PH:'asia',
   MA:'desert',EG:'desert',SA:'desert',TR:'desert',IR:'desert',IN:'desert',TN:'desert',DZ:'desert',JO:'desert',IL:'desert',PK:'desert',OM:'desert'};
-const CITY_STY={Barcelona:'eixample',Sevilla:'andalus','Nueva York':'nyc',Londres:'north',París:'paris',Madrid:'paris',Roma:'med',Lisboa:'med',Ámsterdam:'north',Berlín:'north',Estambul:'desert',Tokio:'asia'};
+const CITY_STY={Girona:'med',Múnich:'north',Cracovia:'central',Varsovia:'central',Oslo:'north',Manchester:'brick',Liverpool:'brick',Oxford:'oxford',Birmingham:'brick',Lyon:'med',Praga:'central',Valencia:'med',Palma:'med',Cádiz:'andalus',Barcelona:'eixample',Sevilla:'andalus','Nueva York':'nyc',Londres:'brick',París:'paris',Madrid:'paris',Roma:'med',Lisboa:'med',Ámsterdam:'north',Berlín:'north',Estambul:'desert',Tokio:'asia'};
 let townMonH=1,pave=null,townSty=STY.elf,townMinSp=0,townMaxSp=1;
 function roofOn(d,r,h,s,yaw,st,rc,floors){const at=d.clone().multiplyScalar(r+h-.015*s);
   if(st===STY.asia){for(let f=2;f<floors;f+=2)B.cap.push({p:d.clone().multiplyScalar(r+f*.0045),n:d,s:s*2.6,yaw,c:rc});B.roof.push({p:at,n:d,s,yaw,c:rc});return}
@@ -160,12 +163,12 @@ function town(n0,tier){const T0=TIER[tier];const T={...T0,sp:Math.min(townMaxSp,
     const lx=gx*T.g+(rnd2()-.5)*T.g*(tight?.08:.25),ly=gy*T.g+(rnd2()-.5)*T.g*(tight?.08:.25);const dist=Math.hypot(lx,ly)/T.sp;if(dist>(tight?1:.95+rnd2()*.4))continue;if(!tight&&rnd2()>Math.min(.97,T.fill*1.12*(1.2-dist*.45)))continue;
     const d=offs(n0,lx*cy-ly*sy,lx*sy+ly*cy);if(!onLandTown(d)||avoided(d))continue;
     const yaw=tYaw+(rnd2()<.15?Math.PI/2:0);
-    if(big&&!tight&&dist<.72){const core=1-dist/.72;const h=Math.min(.15,((tierH===3?.014:tierH===2?.012:.009)+core*core*(tierH*.014)*(.5+rnd2())+rnd2()*.007)*st.tall);const w=.85+rnd2()*.4;
+    if(big&&!tight&&dist<.72){const core=1-dist/.72;const h=Math.min(tierH===3?.045:tierH===2?.032:.022,((tierH===3?.014:tierH===2?.012:.009)+core*core*(tierH*.01)*(.5+rnd2())+rnd2()*.006)*st.tall);const w=.85+rnd2()*.4;
       const o=put(B.block,d,w,yaw,{h,c:pick(st.walls,rnd2)});B.cap.push({p:d.clone().multiplyScalar(o.r+h),n:d,s:w,yaw,c:rnd2()<.6?capC:pick(st.caps,rnd2)})}
     else if(tight&&rnd2()<.5){// edificio de la zona, en élfico: varias plantas y el tejado típico
       const s2=(.8+rnd2()*.3)*2.3,floors=Math.max(2,Math.min(Math.floor(townMonH*.5/.0045),Math.round(2+rnd2()*2.5*st.tall+(1-dist)*2*st.tall))),h=floors*.0045;const o=put(B.block,d,s2,yaw,{h,c:pick(st.walls,rnd2)});
       roofOn(d,o.r,h,s2/2.3,yaw,st,rnd2()<.75?roofC:pick(st.roofs,rnd2),floors)}
-    else if(rnd2()<(tight?.38:.26)){// torre élfica redonda con tejado de aguja
+    else if(rnd2()<(tight?.38:big?.2:.1)){// torre élfica redonda con tejado de aguja
       const s2=.8+rnd2()*.35,h=Math.min(townMonH*.45,(.016+rnd2()*.012+(tight?(1-dist)*.01:0))*s2);const o=put(B.rt,d,s2,rnd2()*6.3,{h,c:pick(st.walls,rnd2)});
       const top=d.clone().multiplyScalar(o.r+h);B.rb.push({p:top,n:d,s:s2});
       if(st.noSpire){B.cap.push({p:top,n:d,s:s2*2.2,yaw:0,c:pick(st.caps,rnd2)});if(st.deco==='trencadis'){if(rnd2()<.5)B.dome.push({p:top,n:d,s:s2*.28,yaw:0,c:rnd2()<.3?pick(TILE,rnd2):new THREE.Color('#f6eedf')});else B.trenc.push({p:top,n:d,s:s2,yaw:0,c:pick(TILE,rnd2)})}else if(st.deco==='watertower'&&rnd2()<.3)B.wt.push({p:top,n:d,s:s2,yaw:0})}
@@ -174,7 +177,7 @@ function town(n0,tier){const T0=TIER[tier];const T={...T0,sp:Math.min(townMaxSp,
     else{const s2=.75+rnd2()*.35,rc=rnd2()<.75?roofC:pick(st.roofs,rnd2);const o=put(B.house,d,s2,yaw,{c:pick(st.walls,rnd2)});
       if(st.roof==='flat')B.cap.push({p:d.clone().multiplyScalar(o.r+.015*s2),n:d,s:s2*2.1,yaw,c:pick(st.caps,rnd2)});
       else{put(st.roof==='gable'?B.gable:st.roof==='mansard'?B.mansard:B.roof,d,s2,yaw,{c:rc});if(st.roof!=='mansard'&&rnd2()<.4)put(B.chim,d,s2,yaw)}}}
-  const nt=tight?0:Math.round(ri(T.t)*st.spires);
+  const nt=0;
   for(let k=0;k<nt;k++){const a=rnd2()*6.283,rr=Math.pow(rnd2(),1.4)*T.sp*.5;const d=offs(n0,Math.cos(a)*rr,Math.sin(a)*rr);if(!onLandTown(d)||avoided(d))continue;
     const center=1-rr/(T.sp*.5);const h=T.th[0]*(.6+.4*center)+rnd2()*T.th[1]*(.4+.6*center);const w=.8+rnd2()*.45;
     const o=put(B.tower,d,w,0,{h});const base=d.clone().multiplyScalar(o.r);

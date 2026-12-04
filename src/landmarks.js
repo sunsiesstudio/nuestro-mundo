@@ -75,12 +75,26 @@ export const CITY_SETS = [
   {city: 'Estambul', lat: 41.02, lon: 28.98, items: [['mosque', 'Santa Sofía'], ['bluemosque', 'Mezquita Azul'], ['galata', 'Torre de Gálata']]},
   {city: 'Nueva York', lat: 40.73, lon: -73.99, items: [['liberty', 'Estatua de la Libertad'], ['empire', 'Empire State'], ['brooklyn', 'Puente de Brooklyn']]},
   {city: 'Tokio', lat: 35.68, lon: 139.75, items: [['tokyotower', 'Torre de Tokio'], ['skytree', 'Skytree'], ['pagoda', 'Pagoda de Sensō-ji']]},
+  {city: 'Girona', lat: 41.983, lon: 2.824, items: [['gironacat', 'Catedral de Girona'], ['onyar', "Cases de l'Onyar"], ['peixateries', 'Pont de les Peixateries']]},
+  {city: 'Múnich', lat: 48.137, lon: 11.575, items: [['frauenkirche', 'Frauenkirche'], ['rathaus', 'Nuevo Ayuntamiento'], ['allianz', 'Allianz Arena']]},
+  {city: 'Cracovia', lat: 50.061, lon: 19.937, items: [['sukiennice', 'Sukiennice'], ['mariacki', 'Basílica de Santa María'], ['wawel', 'Castillo de Wawel']]},
+  {city: 'Varsovia', lat: 52.23, lon: 21.01, items: [['pkin', 'Palacio de la Cultura'], ['zamek', 'Castillo Real'], ['zygmunt', 'Columna de Segismundo']]},
+  {city: 'Oslo', lat: 59.913, lon: 10.75, items: [['oslopera', 'Ópera de Oslo'], ['oslohall', 'Ayuntamiento'], ['holmenkollen', 'Holmenkollen']]},
+  {city: 'Manchester', lat: 53.48, lon: -2.243, items: [['mantownhall', 'Ayuntamiento'], ['beetham', 'Beetham Tower'], ['mancentral', 'Biblioteca Central']]},
+  {city: 'Liverpool', lat: 53.405, lon: -2.99, items: [['liver', 'Royal Liver Building'], ['livcat', 'Catedral'], ['albertdock', 'Albert Dock']]},
+  {city: 'Oxford', lat: 51.752, lon: -1.258, items: [['radcliffe', 'Radcliffe Camera'], ['tomtower', 'Tom Tower'], ['sighs', 'Puente de los Suspiros']]},
+  {city: 'Birmingham', lat: 52.48, lon: -1.902, items: [['bhamlib', 'Biblioteca'], ['selfridges', 'Selfridges'], ['oldjoe', 'Old Joe']]},
+  {city: 'Lyon', lat: 45.76, lon: 4.835, items: [['fourviere', 'Basílica de Fourvière'], ['saintjean', 'Catedral de San Juan'], ['crayon', 'Tour Incity']]},
+  {city: 'Praga', lat: 50.087, lon: 14.42, items: [['tyn', 'Iglesia de Týn'], ['charles', 'Puente de Carlos'], ['orloj', 'Reloj astronómico']]},
+  {city: 'Valencia', lat: 39.47, lon: -0.376, items: [['hemisferic', 'Ciudad de las Artes'], ['serranos', 'Torres de Serranos'], ['micalet', 'Micalet']]},
+  {city: 'Palma', lat: 39.57, lon: 2.65, items: [['seupalma', 'Catedral de Mallorca'], ['bellver', 'Castillo de Bellver'], ['jonquet', 'Molinos del Jonquet']]},
+  {city: 'Cádiz', lat: 36.53, lon: -6.29, items: [['cadizcat', 'Catedral de Cádiz'], ['tavira', 'Torre Tavira'], ['sansebastian', 'Castillo de San Sebastián']]},
 ];
 // Tres monumentos para elegir por ciudad; el primero sale por defecto.
 // Cada monumento suelto de LANDMARKS cuenta como una ciudad con un solo monumento.
 export function citySets() {
   const near = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) < 1.2;
-  return [...CITY_SETS.map(c => ({...c, r: c.r || .012})), ...LANDMARKS.filter(L => !CITY_SETS.some(c => near(c, L))).map(L => ({city: L.name, lat: L.lat, lon: L.lon, r: L.r || .006, items: [[L.k, L.name]]}))];
+  return [...CITY_SETS.map(c => ({...c, r: c.r || .005})), ...LANDMARKS.filter(L => !CITY_SETS.some(c => near(c, L))).map(L => ({city: L.name, lat: L.lat, lon: L.lon, r: L.r || .006, items: [[L.k, L.name]]}))];
 }
 
 export function buildLandmark(k, THREE) {
