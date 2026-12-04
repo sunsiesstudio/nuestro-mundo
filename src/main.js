@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042242';
-import {createFog} from './fog.js?v=202612042242';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042242';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042242';
+import {LAND} from './land.js?v=202612042244';
+import {createFog} from './fog.js?v=202612042244';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042244';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042244';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042242';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042242';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042242';
+import {initMusic} from './music.js?v=202612042244';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042244';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042244';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -644,9 +644,9 @@ $('#coordForm').onsubmit=async e=>{e.preventDefault();const c=parseCoords($('#co
 /* ---------- place index ---------- */
 let IDX=null,idxP=null;const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function loadIndex(){if(idxP)return idxP;
-  idxP=(async()=>{const st=$('#qStatus'),pg=$('#qProg');pg.hidden=false;st.textContent='Cargando ciudades y pueblos del mundo…';
+  idxP=(async()=>{const st=$('#qStatus'),pg=$('#qProg');const shown=()=>$('#addSheet').classList.contains('show')&&$('#q').value.trim().length>=2;
     const res=await fetch('data/places.tsv');if(!res.ok)throw new Error('http');const total=+res.headers.get('content-length')||0;const rd=res.body.getReader();const ch=[];let got=0;
-    for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;pg.firstChild.style.width=(total?Math.min(100,got/total*100):Math.min(96,got/57000))+'%';st.textContent=`Cargando ciudades y pueblos… ${(got/1048576).toFixed(1)} MB`}
+    for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;if(shown()){pg.hidden=false;pg.firstChild.style.width=(total?Math.min(100,got/total*100):Math.min(96,got/57000))+'%';st.textContent='Buscando en todos los pueblos y ciudades…'}}
     const buf=new Uint8Array(got);let o=0;for(const c of ch){buf.set(c,o);o+=c.length}
     const txt=new TextDecoder().decode(buf),nl=txt.indexOf('\n'),regs=txt.slice(0,nl).split('|'),rows=txt.slice(nl+1).split('\n'),n=rows.length;
     const I={n,name:new Array(n),key:new Array(n),lat:new Float32Array(n),lon:new Float32Array(n),cc:new Array(n),reg:new Uint16Array(n),regs};
@@ -994,3 +994,6 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.ma
 })();
 document.fonts&&document.fonts.load('italic 600 40px "Cormorant Garamond"').then(()=>{frameCache.clear();for(const m of marks.values())m.k='';syncMarks()}).catch(()=>{});
 }
+
+// La lista de lugares se baja en segundo plano al poco de abrir, para que al buscar ya esté lista
+setTimeout(()=>{(window.requestIdleCallback||setTimeout)(()=>loadIndex().catch(()=>{}))},3500);
