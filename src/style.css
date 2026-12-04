@@ -361,7 +361,7 @@ h1#title{margin:0;pointer-events:none}
 .empty.paper b{display:block;font:italic 600 20px/1.2 "Cormorant Garamond",serif;color:#2b2546;margin-bottom:4px}
 .empty.paper .x{position:absolute;top:8px;right:8px;width:28px;height:28px;font-size:12px}
 /* ficha del recuerdo a pantalla completa */
-.view.full .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.view .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .view .back{background:none;border:0;font:700 16px/1 Nunito,system-ui,sans-serif;color:var(--ink);padding:10px 4px;cursor:pointer}
 .view .vhname{font:italic 600 20px/1 "Cormorant Garamond",serif;opacity:0;transition:opacity .2s}
 .view .vframe{width:min(80%,320px)!important}
@@ -415,3 +415,14 @@ button:active:not(:disabled),.chips button:active,.tool:active{transform:scale(.
 .moncard .ic{display:flex;align-items:center;justify-content:center}
 .moncard[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 6px 18px rgba(201,154,62,.25)}
 .moncard:disabled{opacity:.6}
+/* herramientas al lado del marco, no encima */
+.view .vframe{display:flex!important;align-items:center;justify-content:center;gap:12px;width:min(100%,360px)!important}
+.view .vframe img{flex:1 1 auto;min-width:0;width:auto;max-width:calc(100% - 68px)}
+.view .ftools{position:static;flex:none}
+.view .vgo[hidden]{display:none}
+
+/* todas las hojas son de abajo: se cierran con la X o deslizando hacia abajo */
+.sheet{max-height:calc(var(--vvh,100dvh) * .92)}
+.view .vhead{margin:4px 0 8px}
+.view .vhname{flex:1;text-align:center}
+#giftSheet .papers{margin-left:0;margin-right:0}

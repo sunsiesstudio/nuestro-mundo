@@ -56,8 +56,9 @@
 
 <div class="veil" id="veil"></div>
 
-<section class="sheet full mob" id="addSheet" aria-label="Añadir un lugar">
-    <div class="head sticky"><h2>¿Dónde has estado?</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+<section class="sheet" id="addSheet" aria-label="Añadir un lugar">
+  <div class="grab"></div>
+    <div class="head"><h2>¿Dónde has estado?</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub">Busca una ciudad, un pueblo o una aldea.</p>
   <input type="search" id="q" placeholder="Londres, Nueva York, París…" autocomplete="off" enterkeyhint="search">
   <div class="status" id="qStatus"></div>
@@ -73,8 +74,9 @@
   <p class="credit">Lugares: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) · Costas: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></p>
 </section>
 
-<section class="sheet full mob" id="editSheet" aria-label="Editar lugar">
-    <div class="head sticky"><h2 id="eTitle">Nuevo lugar</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+<section class="sheet" id="editSheet" aria-label="Editar lugar">
+  <div class="grab"></div>
+    <div class="head"><h2 id="eTitle">Nuevo lugar</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub" id="eSub"></p>
   <button type="button" class="pick" id="pick"></button>
   <input type="file" id="file" accept="image/*" hidden>
@@ -85,8 +87,9 @@
   <div class="actions"><button class="ghost" data-close>Cancelar</button><button class="primary" id="eSave">Guardar</button></div>
 </section>
 
-<section class="sheet view full mob" id="viewSheet" aria-label="Recuerdo">
-  <div class="head sticky vhead"><button class="back" data-close aria-label="Volver">‹ Volver</button><span class="vhname" id="vHeadName"></span><button class="ghost small" id="vEdit">Editar</button></div>
+<section class="sheet view" id="viewSheet" aria-label="Recuerdo">
+  <div class="grab"></div>
+  <div class="head vhead"><button class="ghost small" id="vEdit">Editar</button><span class="vhname" id="vHeadName"></span><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <div class="vtop">
     <div class="vframe"><img id="vFrame" alt="">
       <div class="ftools">
@@ -100,7 +103,7 @@
       <div class="meta" id="vMeta"></div>
     </div>
   </div>
-  <button class="primary wide vgo" id="vClose">Ver la ciudad de cerca</button>
+  <button class="primary wide vgo" id="vClose" hidden>Ver la ciudad de cerca</button>
   <p class="note" id="vNote"></p>
   <button class="danger" id="vDel">Quitar este lugar</button>
 </section>
@@ -138,8 +141,9 @@
   <div class="status" id="mStatus"></div>
 </section>
 
-<section class="sheet full" id="giftSheet" aria-label="Regalar este mundo">
-  <div class="head sticky"><h2>Regalar este mundo</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+<section class="sheet" id="giftSheet" aria-label="Regalar este mundo">
+  <div class="grab"></div>
+  <div class="head"><h2>Regalar este mundo</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub">Elige un papel y escríbele algo bonito.</p>
   <div class="papers" id="papers"></div>
   <div class="preview" id="gPreview"></div>
