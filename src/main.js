@@ -470,7 +470,7 @@ function drawFrame(p,img,into){
   return c}
 const imgCache=new Map();
 function loadImg(src){if(!src)return Promise.resolve(null);if(imgCache.has(src))return imgCache.get(src);
-  const pr=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});imgCache.set(src,pr);return pr}
+  const pr=new Promise(res=>{const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});imgCache.set(src,pr);return pr}
 const frameCache=new Map();
 async function frameFor(p){const src=photoSrc(p);const k=src+'|'+p.name+'|'+p.id+'|'+(p.frame||'')+'|'+JSON.stringify(p.crop||0);const f=frameCache.get(p.id);if(f&&f.k===k)return f;
   const img=await loadImg(src);const c=drawFrame(p,img);const o={k,c,url:null,get png(){return this.url||(this.url=this.c.toDataURL('image/png'))}};frameCache.set(p.id,o);return o}
@@ -640,7 +640,7 @@ async function runSearch(){const v=$('#q').value,ul=$('#results');if(!IDX){try{a
 
 /* ---------- storage ---------- */
 let places=[],coll=null,metaRef=null,assets=null,uid=null,userNs=null,canWrite=true,cloud=null,cloudUser=null;const LS='nuestros-sitios-v1';
-const photoSrc=p=>p.photoId?'/_blob/'+encodeURIComponent(p.photoId):(typeof p.photoData==='string'&&p.photoData.startsWith('data:image/')?p.photoData:'');
+const photoSrc=p=>p.photoUrl?p.photoUrl:p.photoId?'/_blob/'+encodeURIComponent(p.photoId):(typeof p.photoData==='string'&&p.photoData.startsWith('data:image/')?p.photoData:'');
 const idb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('nuestros-sitios',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
@@ -759,7 +759,7 @@ $('#eSave').onclick=async()=>{const p=editing;if(!p)return;const name=$('#eName'
 function compress(c,max,limit){let q=.82,m=max,url='';for(let i=0;i<8;i++){const s=Math.min(1,m/Math.max(c.width,c.height));const n=document.createElement('canvas');n.width=Math.round(c.width*s);n.height=Math.round(c.height*s);n.getContext('2d').drawImage(c,0,0,n.width,n.height);url=n.toDataURL('image/jpeg',q);if(url.length<limit)break;q=Math.max(.5,q-.08);m=Math.round(m*.85)}return url}
 const myName=()=>cloudUser?(cloudUser.displayName||(cloudUser.email||'').split('@')[0]):'';
 function fmtDate(d){if(!d)return'';const [y,m,dd]=d.split('-').map(Number);try{return new Date(y,m-1,dd).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
-async function openView(p){viewing=p;$('#vName').textContent=esName(p.name);$('#vHeadName').textContent=esName(p.name);$('#viewSheet').scrollTop=0;$('#vSub').textContent=placeSub(p);
+async function openView(p){viewing=p;$('#vName').textContent=esName(p.name);$('#vHeadName').textContent=esName(p.name);$('#viewSheet').scrollTop=0;$('#vSub').textContent=country(p.cc)||'';
   $('#vNote').textContent=p.note||'';const mt=$('#vMeta');mt.replaceChildren();
   const add=t=>{const s=document.createElement('span');s.textContent=t;mt.append(s)};if(p.date)add(fmtDate(p.date));
   $('#vAdjust').hidden=!canWrite||!photoSrc(p);{const S=setFor(p);$('#vMonBtn').hidden=!canWrite||!S||S.items.length<2}
@@ -923,8 +923,15 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.ma
   else if(h.startsWith('#regalo=')){try{const d=await unpack(h.slice(8));
     giftView={title:d.title||'Nuestro mundo',music:d.music||'',gift:d.g||{},places:(d.p||[]).map(o=>({id:o.i||('g'+hash(o.n+o.a+o.o)),kind:'place',name:o.n,lat:o.a,lon:o.o,cc:o.c,reg:o.r,date:o.d,note:o.t,photoData:o.f||''}))};
     $('#giftBanner').hidden=false}catch(e){giftView=null}}
+  // Mundo de ejemplo: #demo enseña 16 ciudades desbloqueadas con fotos al azar (no toca tus datos)
+  if(h==='#demo'){const pick16=['Barcelona','París','Londres','Roma','Nueva York','Tokio','Lisboa','Ámsterdam','Praga','Sevilla','Oslo','Estambul','Granada','Berlín','Cracovia','Valencia'];
+    const notes=['El mejor café de nuestra vida.','Nos perdimos y fue lo mejor del viaje.','Llovió todo el rato y nos dio igual.','Atardecer desde el mirador.','Cenamos en la calle y bailamos.','La foto que no salió movida.','Volveríamos mañana.',''];
+    const rr=mulb(Date.now()%100000);giftView={title:'Mundo de ejemplo',music:'',gift:{},places:pick16.map((c,i)=>{const S=SETS.find(x=>x.city===c);const y=2015+Math.floor(rr()*11),m=1+Math.floor(rr()*12),d=1+Math.floor(rr()*28);
+      const CC={Barcelona:'ES',Sevilla:'ES',Granada:'ES',Valencia:'ES','París':'FR',Londres:'GB',Roma:'IT','Nueva York':'US',Tokio:'JP',Lisboa:'PT','Ámsterdam':'NL',Praga:'CZ',Oslo:'NO',Estambul:'TR','Berlín':'DE',Cracovia:'PL'};
+      return{id:'demo'+i,kind:'place',name:c,lat:S.lat,lon:S.lon,cc:CC[c]||'',date:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,note:notes[Math.floor(rr()*notes.length)],
+        photoUrl:`https://picsum.photos/seed/${encodeURIComponent(c+Math.floor(rr()*999))}/600/750`,frame:String(Math.floor(rr()*1e6)),mon:S.items[Math.floor(rr()*S.items.length)][0]}})}}
   refresh();await initStore();
-  if(giftView){giftPlayed=true;await playGift(giftView.gift,{onOpen:introReveal})}else if(h==='#regalo'&&!coll&&worldMeta.gift){maybeOpenGift()}
+  if(giftView&&h==='#demo'){giftPlayed=true;introReveal()}else if(giftView){giftPlayed=true;await playGift(giftView.gift,{onOpen:introReveal})}else if(h==='#regalo'&&!coll&&worldMeta.gift){maybeOpenGift()}
 })();
 document.fonts&&document.fonts.load('italic 600 40px "Cormorant Garamond"').then(()=>{frameCache.clear();for(const m of marks.values())m.k='';syncMarks()}).catch(()=>{});
 }

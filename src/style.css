@@ -436,3 +436,7 @@ button:active:not(:disabled),.chips button:active,.tool:active{transform:scale(.
 .act[hidden]{display:none}
 .act svg{width:20px;height:20px}
 .view .x.abs{position:absolute;top:14px;right:16px;z-index:4}
+
+/* el nombre ya va en la plaquita del marco: debajo solo el país */
+.view #vName{display:none}
+.view .vinfo .sub{font-size:17px;margin:6px 0 8px}
