@@ -56,9 +56,8 @@
 
 <div class="veil" id="veil"></div>
 
-<section class="sheet" id="addSheet" aria-label="Añadir un lugar">
-  <div class="grab"></div>
-  <div class="head"><h2>¿Dónde has estado?</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+<section class="sheet full mob" id="addSheet" aria-label="Añadir un lugar">
+    <div class="head sticky"><h2>¿Dónde has estado?</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub">Busca una ciudad, un pueblo o una aldea.</p>
   <input type="search" id="q" placeholder="Londres, Nueva York, París…" autocomplete="off" enterkeyhint="search">
   <div class="status" id="qStatus"></div>
@@ -74,9 +73,8 @@
   <p class="credit">Lugares: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) · Costas: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></p>
 </section>
 
-<section class="sheet" id="editSheet" aria-label="Editar lugar">
-  <div class="grab"></div>
-  <div class="head"><h2 id="eTitle">Nuevo lugar</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+<section class="sheet full mob" id="editSheet" aria-label="Editar lugar">
+    <div class="head sticky"><h2 id="eTitle">Nuevo lugar</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub" id="eSub"></p>
   <button type="button" class="pick" id="pick"></button>
   <input type="file" id="file" accept="image/*" hidden>

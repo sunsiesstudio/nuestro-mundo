@@ -23,15 +23,31 @@ let dn=null;try{dn=new Intl.DisplayNames(['es'],{type:'region'})}catch(e){}
 const country=cc=>{if(!cc)return'';try{return dn?dn.of(cc):cc}catch(e){return cc}};
 
 /* ---------- land field ---------- */
-const W=360,H=180,F=new Float32Array(W*H);{const b=atob(RASTER);for(let i=0;i<W*H;i++)F[i]=(b.charCodeAt(i>>3)>>(i&7))&1}
-for(let pass=0;pass<2;pass++){const t=F.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let dx=-1;dx<=1;dx++){s+=t[yy*W+(x+dx+W)%W];n++}}F[y*W+x]=s/n}}
-function landAt(lat,lon){const fy=Math.min(H-1.001,Math.max(0,89.5-lat)),fx=((lon+179.5)%360+360)%360;const y0=Math.floor(fy),x0=Math.floor(fx),ty=fy-y0,tx=fx-x0,x1=(x0+1)%W,y1=Math.min(H-1,y0+1);
-  return(F[y0*W+x0]*(1-tx)+F[y0*W+x1]*tx)*(1-ty)+(F[y1*W+x0]*(1-tx)+F[y1*W+x1]*tx)*ty}
+// Costas de Natural Earth a 4096×2048 (unos 10 km por píxel): el canal de la Mancha, los estrechos y las islas pequeñas salen bien.
+const LANDIMG=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src='data/land.png'});
+const W=LANDIMG.naturalWidth,H=LANDIMG.naturalHeight,F=new Uint8Array(W*H);
+{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(LANDIMG,0,0);const d=g.getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)F[i]=d[i*4]}
+const kx=W/360,ky=H/180;
+function landAt(lat,lon){const fy=Math.min(H-1.001,Math.max(0,(90-lat)*ky-.5)),fx=(((lon+180)*kx-.5)%W+W)%W;const y0=Math.floor(fy),x0=Math.floor(fx),ty=fy-y0,tx=fx-x0,x1=(x0+1)%W,y1=Math.min(H-1,y0+1);
+  return((F[y0*W+x0]*(1-tx)+F[y0*W+x1]*tx)*(1-ty)+(F[y1*W+x0]*(1-tx)+F[y1*W+x1]*tx)*ty)/255}
+// El mismo mapa como textura: el terreno pinta de agua lo que es mar aunque la malla sea más gruesa.
+const landTex=new THREE.Texture(LANDIMG);landTex.generateMipmaps=false;landTex.minFilter=THREE.LinearFilter;landTex.magFilter=THREE.LinearFilter;landTex.wrapS=THREE.RepeatWrapping;landTex.needsUpdate=true;
+function coastMat(mat){mat.onBeforeCompile=sh=>{sh.uniforms.landTex={value:landTex};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vDirW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvDirW=normalize(position);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vDirW;uniform sampler2D landTex;').replace('#include <color_fragment>',`#include <color_fragment>
+    vec3 dd=normalize(vDirW);vec2 luv=vec2(atan(dd.x,dd.z)/6.2831853+.5,asin(clamp(dd.y,-1.,1.))/3.1415927+.5);float lm=texture2D(landTex,luv).r;
+    float sea=1.-smoothstep(.35,.65,lm);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.62,.89,.85),vec3(.40,.66,.82),smoothstep(.0,1.,sea)*.35),sea);`)};mat.customProgramCacheKey=()=>'coast';return mat}
 const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 const noise=v=>Math.sin(v.x*5.1+1.3)*Math.sin(v.y*4.7+.7)*Math.sin(v.z*5.3+2.1)*.55+Math.sin(v.x*12.3)*Math.sin(v.y*11.1+1)*Math.sin(v.z*12.7+.4)*.3;
 const WATER=1.004;
-function surf(dir){const {lat,lon}=v2ll(dir);const L=landAt(lat,lon);const e=ss(.38,.62,L);const n=noise(dir);
-  return{L,e,n,lat,lon,r:e>.02?1+e*(.02+.022*Math.max(0,n+.2)):1-(1-e)*.012}}
+// Relieve suave (mapa borroso) pero costa exacta (mapa nítido): la tierra empieza justo sobre el agua.
+const BW=1024,BH=512,BF=new Float32Array(BW*BH);{const sx=W/BW,sy=H/BH;for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){let a=0;for(let j=0;j<sy;j++)for(let i=0;i<sx;i++)a+=F[(y*sy+j)*W+x*sx+i];BF[y*BW+x]=a/(sx*sy*255)}
+  for(let pass=0;pass<3;pass++){const t=BF.slice();for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){let a=0,n=0;for(let dy=-2;dy<=2;dy++){const yy=y+dy;if(yy<0||yy>=BH)continue;for(let dx=-2;dx<=2;dx++){a+=t[yy*BW+(x+dx+BW)%BW];n++}}BF[y*BW+x]=a/n}}}
+function blurAt(lat,lon){const fy=Math.min(BH-1.001,Math.max(0,(90-lat)*BH/180-.5)),fx=(((lon+180)*BW/360-.5)%BW+BW)%BW;const y0=Math.floor(fy),x0=Math.floor(fx),ty=fy-y0,tx=fx-x0,x1=(x0+1)%BW,y1=Math.min(BH-1,y0+1);
+  return(BF[y0*BW+x0]*(1-tx)+BF[y0*BW+x1]*tx)*(1-ty)+(BF[y1*BW+x0]*(1-tx)+BF[y1*BW+x1]*tx)*ty}
+function surf(dir){const {lat,lon}=v2ll(dir);const L=landAt(lat,lon),B=blurAt(lat,lon);const t=ss(.42,.58,L);const n=noise(dir);
+  const landR=WATER+.0012+ss(.45,1,B)*(.02+.022*Math.max(0,n+.2)),seaR=WATER-.0016-(1-ss(0,.5,B))*.012;
+  const e=t>.5?.58+.42*ss(.45,1,B):t*.3;return{L,e,n,lat,lon,r:seaR+(landR-seaR)*t}}
 
 /* ---------- scene ---------- */
 const wrap=$('#scene');
@@ -63,10 +79,10 @@ for(let i=0;i<tp.count;i++){v.fromBufferAttribute(tp,i).normalize();const s=surf
   tc.set([col.r,col.g,col.b],i*3);tp.setXYZ(i,v.x*s.r,v.y*s.r,v.z*s.r);
   if(s.e>.7)landPts.push({p:v.clone().multiplyScalar(s.r),n:v.clone(),s})}
 tg.setAttribute('color',new THREE.BufferAttribute(tc,3));tg.computeVertexNormals();
-const terrain=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));terrain.receiveShadow=true;
+const terrain=new THREE.Mesh(tg,coastMat(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95})));terrain.receiveShadow=true;
 // water
 const wg=new THREE.IcosahedronGeometry(WATER,32),wp=wg.attributes.position,wc=new Float32Array(wp.count*3);
-for(let i=0;i<wp.count;i++){v.fromBufferAttribute(wp,i).normalize();const {lat,lon}=v2ll(v);const L=landAt(lat,lon);col.copy(C.deep).lerp(C.shallow,ss(.05,.4,L));if(Math.abs(lat)>74)col.lerp(C.ice,.6);wc.set([col.r,col.g,col.b],i*3)}
+for(let i=0;i<wp.count;i++){v.fromBufferAttribute(wp,i).normalize();const {lat,lon}=v2ll(v);const L=Math.max(landAt(lat,lon),blurAt(lat,lon)*1.4);col.copy(C.deep).lerp(C.shallow,ss(.05,.4,L));if(Math.abs(lat)>74)col.lerp(C.ice,.6);wc.set([col.r,col.g,col.b],i*3)}
 wg.setAttribute('color',new THREE.BufferAttribute(wc,3));
 const water=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.05,transparent:true,opacity:.9}));
 scene.add(terrain,water);const globeHits=[terrain,water];
@@ -93,11 +109,11 @@ const CITIES=[[35.7,139.7,3],[28.6,77.2,3],[31.2,121.4,3],[19.4,-99.1,3],[-23.5,
 [-33.9,18.5,1],[38.7,-9.1,1],[59.3,18,1],[38,23.7,1],[31.6,-8,1],[64.1,-21.9,1],[49.3,-123.1,1],[23.1,-82.4,1],[61.2,-149.9,1],[47.9,106.9,1],[43.2,76.9,1],[53.35,-6.26,1],[55.95,-3.19,1],[39.7,-105,1],[50.1,8.7,1],[47.4,8.5,1],[60.2,24.9,1],[44.4,26.1,1],[36.8,3.05,1],[14.7,-17.4,1],[5.6,-.2,1],[-8.8,13.2,1],[-18.9,47.5,1],[43.06,141.35,1],[-27.5,153,1],[-41.3,174.8,1],[-36.85,174.8,1],[-31.95,115.9,1],[47.6,-122.3,1],[33.4,-112,1],[32.8,-96.8,1],[42.4,-71,1],[18.5,-69.9,1],[10.5,-66.9,1],[-0.2,-78.5,1],[-16.5,-68.1,1],[-25.3,-57.6,1],[-34.9,-56.2,1],[-15.8,-47.9,1],[-3.1,-60,1],[-12.97,-38.5,1],[41.7,1.8,1],[39.5,-.4,1],[37.4,-6,1],[43.3,-2.9,1],[45.75,4.85,1],[43.3,5.4,1],[52.37,4.9,1],[50.85,4.35,1],[55.7,12.6,1],[59.9,10.75,1],[50.1,14.4,1],[47.5,19.05,1],[40.85,14.25,1],[45.44,12.33,1],[43.77,11.25,1],[53.5,-2.2,1]];
 const basis=n=>{const t1=new THREE.Vector3().crossVectors(n,Math.abs(n.y)<.9?up:new THREE.Vector3(1,0,0)).normalize();return[t1,new THREE.Vector3().crossVectors(n,t1)]};
 const offs=(n,dx,dy)=>{const [a,b]=basis(n);return n.clone().addScaledVector(a,dx).addScaledVector(b,dy).normalize()};
-const onLand=d=>{const {lat,lon}=v2ll(d);return landAt(lat,lon)>.55};const onLandTown=d=>surf(d).r>WATER+.0012;
+const onLand=d=>{const {lat,lon}=v2ll(d);return landAt(lat,lon)>.55};const onLandTown=d=>surf(d).r>WATER+.0008;
 let B,glows,centers=[];
 const roofCols=['#b9a6e6','#e9a3b8','#7fc8c4','#e6c068','#8fb3e6','#f0b9a0'].map(c=>new THREE.Color(c)),wallCols=['#fbf6ec','#f3ead9','#f6eef8','#eef4f1'].map(c=>new THREE.Color(c));
 const domeCols=['#e6c068','#9fd6cf','#c9b6ef','#f0b9c8'].map(c=>new THREE.Color(c));
-const TIER=[{sp:.018,g:.0056,fill:.55,t:[1,1],th:[.02,.014],d:0},{sp:.04,g:.0056,fill:.72,t:[4,6],th:[.034,.028],d:1},{sp:.054,g:.0056,fill:.78,t:[7,10],th:[.045,.04],d:2},{sp:.07,g:.0056,fill:.82,t:[12,16],th:[.058,.055],d:3}];let townAvoid=null;const avoided=d=>townAvoid&&townAvoid.some(l=>d.distanceTo(l.n)<(l.fr||.02)+.004);
+const TIER=[{sp:.018,g:.0056,fill:.55,t:[1,1],th:[.02,.014],d:0},{sp:.04,g:.0056,fill:.72,t:[4,6],th:[.034,.028],d:1},{sp:.054,g:.0056,fill:.78,t:[7,10],th:[.045,.04],d:2},{sp:.07,g:.0056,fill:.82,t:[12,16],th:[.058,.055],d:3}];let townAvoid=null;const avoided=d=>townAvoid&&townAvoid.some(l=>d.distanceTo(l.n)<(l.fr||.02)-.0015);
 let rnd2=rnd;const ri=([a,b])=>a+Math.floor(rnd2()*(b-a+1));
 function put(arr,d,s,yaw,extra){const r=Math.max(surf(d).r,WATER);const o={p:d.clone().multiplyScalar(r),n:d,s,yaw,r,...extra};arr.push(o);return o}
 const C3=a=>a.map(c=>new THREE.Color(c));
@@ -117,14 +133,14 @@ const SCC={ES:'med',IT:'med',PT:'med',GR:'med',HR:'med',MT:'med',CY:'med',MX:'me
   JP:'asia',CN:'asia',KR:'asia',TW:'asia',HK:'asia',VN:'asia',TH:'asia',MY:'asia',ID:'asia',PH:'asia',
   MA:'desert',EG:'desert',SA:'desert',TR:'desert',IR:'desert',IN:'desert',TN:'desert',DZ:'desert',JO:'desert',IL:'desert',PK:'desert',OM:'desert'};
 let pave=null,townSty=STY.elf,townMinSp=0,townMaxSp=1;
-function town(n0,tier){const T0=TIER[tier];const T={...T0,sp:Math.min(townMaxSp,Math.max(T0.sp,townMinSp))};const st=townSty;const roofC=pick(st.roofs,rnd2),tYaw=rnd2()*6.3,cy=Math.cos(tYaw),sy=Math.sin(tYaw);const big=tier>0||townMinSp>0;
+function town(n0,tier){const T0=TIER[tier];const T={...T0,sp:Math.min(townMaxSp,Math.max(T0.sp,townMinSp))};if(townMinSp>0){T.fill=1;T.g=.0062}const tight=townMinSp>0;const st=townSty;const roofC=pick(st.roofs,rnd2),tYaw=rnd2()*6.3,cy=Math.cos(tYaw),sy=Math.sin(tYaw);const big=tier>0||townMinSp>0;
   const N=Math.ceil(T.sp*1.35/T.g);pave={n0,R:T.sp*1.25,yaw:tYaw,g:T.g,big,col:PAVE[Object.keys(STY).find(k=>STY[k]===st)]||PAVE.elf};const capC=pick(st.caps,rnd2);const tierH=Math.max(tier,townMinSp>0?2:0);
   for(let gx=-N;gx<=N;gx++)for(let gy=-N;gy<=N;gy++){
-    const street=big&&(((gx+99)%3===0)||((gy+99)%3===0))&&rnd2()<.92;if(street)continue;
-    const lx=gx*T.g+(rnd2()-.5)*T.g*.25,ly=gy*T.g+(rnd2()-.5)*T.g*.25;const dist=Math.hypot(lx,ly)/T.sp;if(dist>.95+rnd2()*.4)continue;if(rnd2()>Math.min(.97,T.fill*1.12*(1.2-dist*.45)))continue;
+    const street=!tight&&big&&(((gx+99)%3===0)||((gy+99)%3===0))&&rnd2()<.92;if(street)continue;
+    const lx=gx*T.g+(rnd2()-.5)*T.g*(tight?.08:.25),ly=gy*T.g+(rnd2()-.5)*T.g*(tight?.08:.25);const dist=Math.hypot(lx,ly)/T.sp;if(dist>(tight?1:.95+rnd2()*.4))continue;if(!tight&&rnd2()>Math.min(.97,T.fill*1.12*(1.2-dist*.45)))continue;
     const d=offs(n0,lx*cy-ly*sy,lx*sy+ly*cy);if(!onLandTown(d)||avoided(d))continue;
     const yaw=tYaw+(rnd2()<.15?Math.PI/2:0);
-    if(big&&dist<.72){const core=1-dist/.72;const h=Math.min(.15,((tierH===3?.014:tierH===2?.012:.009)+core*core*(tierH*.014)*(.5+rnd2())+rnd2()*.007)*st.tall);const w=.85+rnd2()*.4;
+    if(big&&!tight&&dist<.72){const core=1-dist/.72;const h=Math.min(.15,((tierH===3?.014:tierH===2?.012:.009)+core*core*(tierH*.014)*(.5+rnd2())+rnd2()*.007)*st.tall);const w=.85+rnd2()*.4;
       const o=put(B.block,d,w,yaw,{h,c:pick(st.walls,rnd2)});B.cap.push({p:d.clone().multiplyScalar(o.r+h),n:d,s:w,yaw,c:rnd2()<.6?capC:pick(st.caps,rnd2)})}
     else{const s2=.75+rnd2()*.35,rc=rnd2()<.75?roofC:pick(st.roofs,rnd2);const o=put(B.house,d,s2,yaw,{c:pick(st.walls,rnd2)});
       if(st.roof==='flat')B.cap.push({p:d.clone().multiplyScalar(o.r+.015*s2),n:d,s:s2*2.1,yaw,c:pick(st.caps,rnd2)});
@@ -204,7 +220,7 @@ function buildPlace(p){
   const room=roomFor(p);const S=setFor(p),lms=S?layoutSet(S):[];
   if(lms.length){const ext=Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr));const f=Math.max(.6,Math.min(1,(room-.008)/ext));
     if(f<1){const c0=ll2v(S.lat,S.lon).normalize();for(const l of lms){l.x*=f;l.y*=f;l.fr*=f;l.g.scale.multiplyScalar(f);l.n=offs(c0,l.x,l.y)}}}
-  townMaxSp=Math.max(.03,room,lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.025:0);townAvoid=lms.length?lms:null;townSty=STY[SCC[p.cc]]||STY.elf;townMinSp=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.03:0;  town(n,tier);townAvoid=null;townMinSp=0;townMaxSp=1;townSty=STY.elf;const myCenters=centers.splice(before);
+  townMaxSp=Math.max(.03,room,lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.025:0);townAvoid=lms.length?lms:null;townSty=STY[SCC[p.cc]]||STY.elf;townMinSp=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.024:0;  town(n,tier);townAvoid=null;townMinSp=0;townMaxSp=1;townSty=STY.elf;const myCenters=centers.splice(before);
   inst(hb,houseMat,B.house,null,inner);inst(rf,roofMat,B.roof,null,inner);inst(gable,roofMat,B.gable,null,inner);inst(mansard,roofMat,B.mansard,null,inner);inst(blk,blockMat,B.block,o=>sc.set(o.s,o.h,o.s),inner);inst(chimG,chimMat,B.chim,null,inner);inst(capG,roofMat,B.cap,null,inner);inst(tw,spireMat,B.tower,o=>sc.set(o.s,o.h,o.s),inner);inst(collarG,spireMat,B.collar,null,inner);inst(bandG,goldMat,B.band,null,inner);inst(tipG,goldMat,B.tip,null,inner);inst(dm,domeMat,B.dome,null,inner);
   if(pave)inner.add(pavePatch(pave));
   if(glows.length)inner.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(glows),tipMat));
@@ -372,7 +388,7 @@ async function syncMarks(){
     if(!m){const g=new THREE.Group();const rr=mulb(hash(p.id+'h'));
       const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([ground,top]),new THREE.LineBasicMaterial({color:'#f3d98f',transparent:true,opacity:.8}));
       const lamp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));lamp.scale.setScalar(.05);lamp.position.copy(ground);
-      const spr=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));spr.center.set(.5,.02);spr.position.copy(top);spr.scale.set(.16,.16*FH/FW,1);spr.userData.id=p.id;spr.renderOrder=2;
+      const spr=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false}));spr.center.set(.5,.02);spr.position.copy(top);spr.scale.set(.16,.16*FH/FW,1);spr.userData.id=p.id;spr.renderOrder=2;
       g.add(line,lamp,spr);scene.add(g);m={g,spr,line,top,ground,n,ph:rr()*6,k:'',off:0};marks.set(p.id,m)}
     m.ground=ground;m.ord=order.indexOf(p.id);
     frameFor(p).then(f=>{if(m.k===f.k)return;m.k=f.k;const t=new THREE.CanvasTexture(f.c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;m.tex&&m.tex.dispose();m.tex=t;m.spr.material.map=t;m.spr.material.needsUpdate=true})}
@@ -441,7 +457,7 @@ function finePatch(n0,R){const N=150,pos=new Float32Array((N+1)*(N+1)*3),cl=new 
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const d=offs(n0,(i/N*2-1)*R,(j/N*2-1)*R);const s=surf(d);groundCol(s,c);const r=s.r+.00015;pos.set([d.x*r,d.y*r,d.z*r],k*3);cl.set([c.r,c.g,c.b],k*3);k++}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,cc=a+N+1,dd=cc+1;idx.push(a,cc,b,b,cc,dd)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(cl,3));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.receiveShadow=true;return m}
+  const m=new THREE.Mesh(g,coastMat(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})));m.receiveShadow=true;return m}
 function exitClose(instant){if(!closeMode)return;if(fine){scene.remove(fine);fine.geometry.dispose();fine.material.dispose();fine=null}const n=closeMode.n,lc=closeMode.c.clone();if(local){local.dispose();local=null}
   $('#closeBar').hidden=true;document.body.classList.remove('close');sunTo=0;const cl=closeMode.clear;closeMode=null;centers=centers.filter(x=>x!==cl);clearTrees();
   const to=n.clone().multiplyScalar(Math.max(2.6,fit*.6));const done=()=>{camera.up.set(0,1,0);controls.enabled=true;controls.update()};
