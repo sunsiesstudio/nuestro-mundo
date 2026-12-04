@@ -17,8 +17,14 @@ export const PAPERS = [
     pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><ellipse cx="10" cy="10" rx="7" ry="3" fill="#5f9d74" transform="rotate(-35 10 10)"/><ellipse cx="30" cy="28" rx="7" ry="3" fill="#a9dcb6" transform="rotate(35 30 28)"/><circle cx="31" cy="9" r="1.5" fill="#f3d88f"/></svg>`)},
   {id: 'cuadros', name: 'Vichy de fresa', bg: '#fbf1e3', ribbon: '#d9534f', bow: '#e67470',
     pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><rect width="14" height="28" fill="#e98f8f" opacity=".35"/><rect width="28" height="14" fill="#e98f8f" opacity=".35"/></svg>`)},
+  {id: 'corazones', name: 'Corazones', bg: '#fbd6dc', ribbon: '#c94f6d', bow: '#e47b93',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><path d="M10 14c-3-5-10-2-7 3l7 7 7-7c3-5-4-8-7-3z" fill="#f08aa2"/><path d="M30 34c-2-3-7-1-5 2l5 5 5-5c2-3-3-5-5-2z" fill="#fff"/></svg>`)},
+  {id: 'flores', name: 'Flores silvestres', bg: '#fff4d6', ribbon: '#7aa86f', bow: '#a6cf98',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">${flower(12, 12, 4, '#f5a3b8', '#f3d88f')}${flower(36, 34, 3.4, '#b9a6e6', '#fff')}<circle cx="36" cy="10" r="1.6" fill="#7aa86f"/><circle cx="10" cy="38" r="1.6" fill="#7aa86f"/></svg>`)},
+  {id: 'luna', name: 'Lunas doradas', bg: '#1f3b5c', ribbon: '#e9c46a', bow: '#f3d88f',
+    pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44"><path d="M14 6a8 8 0 1 0 6 13a7 7 0 1 1-6-13z" fill="#f3d88f"/><circle cx="34" cy="30" r="1.6" fill="#fff"/><circle cx="30" cy="12" r="1" fill="#cfe8ff"/>${star(32, 36, 3, '#f3d88f')}</svg>`)},
 ];
-export const paperById = id => PAPERS.find(p => p.id === (id === 'flores' ? 'gatitos' : id)) || PAPERS[0];
+export const paperById = id => PAPERS.find(p => p.id === id) || PAPERS[0];
 export const paperStyle = p => `background-color:${p.bg};background-image:${p.pat}`;
 
 function el(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.append(e); return e; }
