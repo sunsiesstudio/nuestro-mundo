@@ -74,7 +74,7 @@ export const CITY_SETS = [
   {city: 'Lisboa', lat: 38.715, lon: -9.17, items: [['belem', 'Torre de Belém'], ['elevador', 'Elevador de Santa Justa'], ['cristorei', 'Cristo Rei']]},
   {city: 'Estambul', lat: 41.02, lon: 28.98, items: [['mosque', 'Santa Sofía'], ['bluemosque', 'Mezquita Azul'], ['galata', 'Torre de Gálata']]},
   {city: 'Nueva York', lat: 40.73, lon: -73.99, items: [['liberty', 'Estatua de la Libertad'], ['empire', 'Empire State'], ['brooklyn', 'Puente de Brooklyn']]},
-  {city: 'Tokio', lat: 35.68, lon: 139.75, items: [['tokyotower', 'Torre de Tokio'], ['skytree', 'Skytree'], ['pagoda', 'Pagoda de Sensō-ji']]},
+  {city: 'Tokio', lat: 35.69, lon: 139.692, items: [['tokyotower', 'Torre de Tokio'], ['skytree', 'Skytree'], ['pagoda', 'Pagoda de Sensō-ji']]},
   {city: 'Girona', lat: 41.983, lon: 2.824, items: [['gironacat', 'Catedral de Girona'], ['onyar', "Cases de l'Onyar"], ['peixateries', 'Pont de les Peixateries']]},
   {city: 'Múnich', lat: 48.137, lon: 11.575, items: [['frauenkirche', 'Frauenkirche'], ['rathaus', 'Nuevo Ayuntamiento'], ['allianz', 'Allianz Arena']]},
   {city: 'Cracovia', lat: 50.061, lon: 19.937, items: [['sukiennice', 'Sukiennice'], ['mariacki', 'Basílica de Santa María'], ['wawel', 'Castillo de Wawel']]},
