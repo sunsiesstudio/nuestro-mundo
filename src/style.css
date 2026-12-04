@@ -561,3 +561,14 @@ body{position:fixed;inset:0;width:100%}
 /* una hoja cerrada nunca debe recibir toques (a veces quedaba asomando sobre la barra de abajo) */
 .sheet:not(.show){pointer-events:none!important;bottom:0!important}
 .sheet:not(.show) *{pointer-events:none!important}
+
+/* teclado abierto en el móvil: la hoja llena la parte visible, pegada arriba, y su contenido hace scroll */
+.sheet.show{bottom:0}
+.sheet.show.kbd{top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100dvh)!important;max-height:none!important;min-height:0!important;border-radius:0!important;overflow-y:auto!important;transition:none!important}
+.sheet.show.kbd .grab{display:none}
+/* buscar lugar: en el móvil, pantalla completa siempre */
+@media (max-width:760px){
+  #addSheet.show{top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100dvh)!important;max-height:none!important;min-height:0!important;border-radius:0!important;padding-top:calc(env(safe-area-inset-top) + 10px)}
+  #addSheet.show .grab{display:none}
+  #addSheet .results{flex:none}
+}
