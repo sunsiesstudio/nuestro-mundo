@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042252';
-import {createFog} from './fog.js?v=202612042252';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042252';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042252';
+import {LAND} from './land.js?v=202612042257';
+import {createFog} from './fog.js?v=202612042257';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042257';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042257';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042252';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042252';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042252';
+import {initMusic} from './music.js?v=202612042257';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042257';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042257';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -638,7 +638,7 @@ function parseCoords(t){t=String(t||'').trim().replace(/[()]/g,'');
   return{lat:+n[0],lon:+n[1]}}
 $('#coordForm').onsubmit=async e=>{e.preventDefault();const c=parseCoords($('#coordIn').value);
   if(!c||!isFinite(c.lat)||!isFinite(c.lon)||Math.abs(c.lat)>90||Math.abs(c.lon)>180){$('#coordMsg').textContent='No entiendo esas coordenadas. Prueba así: 41.3874, 2.1686';return}
-  $('#coordMsg').textContent='';const d={lat:c.lat,lon:c.lon,name:'',cc:'',reg:''};flyTo(c.lat,c.lon);openEdit(d,true);
+  $('#coordMsg').textContent='';$('#coordIn').value='';clearSearch();const d={lat:c.lat,lon:c.lon,name:'',cc:'',reg:''};flyTo(c.lat,c.lon);openEdit(d,true);
   nearest(c.lat,c.lon).then(n=>{if(n&&editing===d&&!$('#eName').value){$('#eName').value=esName(n.name);d.cc=n.cc;d.reg=n.reg;$('#eSub').textContent=placeSub({...n,name:n.name})}})};
 
 /* ---------- place index ---------- */
@@ -674,11 +674,12 @@ function search(q){const I=IDX;if(!I)return[];q=norm(q.trim());if(q.length<2)ret
   return res}
 const pinIcon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a64b4" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 let qT=0;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(runSearch,140)});
+function clearSearch(){$('#q').value='';$('#results').replaceChildren();$('#qStatus').textContent='';$('#qProg').hidden=true}
 async function runSearch(){const v=$('#q').value,ul=$('#results');if(!IDX){try{await loadIndex()}catch(e){return}}
   const res=search(v);ul.replaceChildren();$('#qStatus').textContent=v.trim().length>=2&&!res.length?'No lo encuentro. Prueba otra forma de escribirlo o márcalo en el mapa.':'';
   for(const i of res){const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('span'),tx=document.createElement('span'),bb=document.createElement('b'),sm=document.createElement('small');
     d.className='dot';d.innerHTML=pinIcon;bb.textContent=esName(IDX.name[i]);sm.textContent=placeSub({name:IDX.name[i],reg:IDX.regs[IDX.reg[i]],cc:IDX.cc[i]});tx.append(bb,sm);b.append(d,tx);li.append(b);ul.append(li);
-    b.onclick=()=>{const lat=IDX.lat[i],lon=IDX.lon[i];const ex=places.find(p=>p.name===IDX.name[i]&&Math.abs(p.lat-lat)<.05&&Math.abs(p.lon-lon)<.05);flyTo(lat,lon);
+    b.onclick=()=>{const lat=IDX.lat[i],lon=IDX.lon[i];clearSearch();const ex=places.find(p=>p.name===IDX.name[i]&&Math.abs(p.lat-lat)<.05&&Math.abs(p.lon-lon)<.05);flyTo(lat,lon);
       if(ex){selected=ex.id;openView(ex)}else openEdit({lat,lon,name:esName(IDX.name[i]),cc:IDX.cc[i],reg:IDX.regs[IDX.reg[i]]},true)}}}
 
 /* ---------- storage ---------- */
