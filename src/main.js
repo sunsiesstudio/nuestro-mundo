@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612041924';
-import {createFog} from './fog.js?v=202612041924';
-import {citySets,buildLandmark} from './landmarks.js?v=202612041924';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041924';
+import {LAND} from './land.js?v=202612041925';
+import {createFog} from './fog.js?v=202612041925';
+import {citySets,buildLandmark} from './landmarks.js?v=202612041925';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041925';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612041924';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041924';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041924';
+import {initMusic} from './music.js?v=202612041925';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041925';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041925';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -598,7 +598,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
   if(tween)return;
   if(!placing){const mh=ray.intersectObjects([...placeVis.values()].filter(v=>v.outer.visible).flatMap(v=>v.lms.map(l=>l.g)),true).find(h=>h.object.userData.pid);
-    if(mh){const p=places.find(x=>x.id===mh.object.userData.pid);if(p&&openMonPicker(p))return}}
+    if(mh){const p=places.find(x=>x.id===mh.object.userData.pid);if(p){selected=p.id;flyTo(p.lat,p.lon);openView(p);return}}}
   if(closeMode)return;
   if(!placing){const h=ray.intersectObjects(frameHits.filter(s=>s.visible),false)[0];if(h){const p=places.find(x=>x.id===h.object.userData.id);if(p){selected=p.id;flyTo(p.lat,p.lon);openView(p)}return}
     const now=performance.now(),dbl=now-lastTap<380;lastTap=now;if(!dbl)return;

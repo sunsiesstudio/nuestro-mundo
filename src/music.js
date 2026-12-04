@@ -1,6 +1,6 @@
 // Vinilo en la esquina: gira cuando suena algo y dibuja un anillo de barras con la música real.
 // Se puede elegir una de las 6 canciones generadas (songs.js) o subir una canción propia.
-import {SONGS, createSongPlayer} from './songs.js?v=202612041924';
+import {SONGS, createSongPlayer} from './songs.js?v=202612041925';
 
 export function initMusic({openSheet, loadSong, saveSong, saveChoice}) {
   const $ = s => document.querySelector(s);
