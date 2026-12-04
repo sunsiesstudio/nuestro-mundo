@@ -558,3 +558,6 @@ body:has(.sheet.show) .close-bar{opacity:0;pointer-events:none}
 html,body{overscroll-behavior:none}
 body{position:fixed;inset:0;width:100%}
 .sheet{transition:transform .34s cubic-bezier(.2,.85,.25,1),bottom .22s ease}
+/* una hoja cerrada nunca debe recibir toques (a veces quedaba asomando sobre la barra de abajo) */
+.sheet:not(.show){pointer-events:none!important;bottom:0!important}
+.sheet:not(.show) *{pointer-events:none!important}
