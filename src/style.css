@@ -293,9 +293,9 @@ body.gifting .top,body.gifting .dock,body.gifting .vinyl-wrap,body.gifting .gift
 /* regalo a pantalla completa con cabecera fija */
 .sheet.full{top:0;bottom:0;left:0;right:0;width:100%;max-width:none;max-height:none;border-radius:0;transform:translateY(100%);padding:0 0 calc(env(safe-area-inset-bottom) + 24px)}
 .sheet.full.show{transform:none}
-.sheet.full>*:not(.head){max-width:520px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
-.sheet.full>.envform{margin-left:24px;margin-right:24px}
-@media(min-width:568px){.sheet.full>.envform{margin-left:auto;margin-right:auto;max-width:472px}}
+/* márgenes laterales iguales para todo lo que va dentro (campos, tarjetas y botones incluidos) */
+.sheet.full>*:not(.head){box-sizing:border-box;width:auto;max-width:472px;margin-left:max(24px,calc(50% - 236px));margin-right:max(24px,calc(50% - 236px))}
+.sheet.full>input,.sheet.full>button.wide,.sheet.full>.alt{width:calc(100% - 48px);max-width:472px}
 .head.sticky{position:sticky;top:0;z-index:3;background:var(--paper);margin:0 0 6px;padding:calc(env(safe-area-inset-top) + 16px) max(24px,calc(50% - 236px)) 10px}
 @media(min-width:860px){.sheet.full{left:0;right:0;top:0;bottom:0;width:100%;transform:translateY(100%)}.sheet.full.show{transform:none}}
 #giftSheet .papers,#giftSheet .preview,#giftSheet .sub,#giftSheet #gResult,#giftSheet .actions,#giftSheet .status{box-sizing:border-box}
@@ -353,7 +353,7 @@ body.gifting .top,body.gifting .dock,body.gifting .vinyl-wrap,body.gifting .gift
 .chips button:disabled{opacity:.6}
 
 /* título sin lápiz */
-h1#title{margin:0;font:inherit;pointer-events:none}
+h1#title{margin:0;pointer-events:none}
 /* aviso del mundo vacío en papel */
 .empty.paper{position:relative;background:#fbf6ea;color:#4a3f63;border:0;border-radius:18px;padding:16px 40px 16px 20px;text-align:left;font-size:14px;line-height:1.45;
   box-shadow:0 10px 30px rgba(40,20,80,.25),inset 0 0 0 6px #fbf6ea,inset 0 0 0 7px #e6c068;
@@ -373,3 +373,36 @@ h1#title{margin:0;font:inherit;pointer-events:none}
 .vtools{justify-content:flex-start!important;margin:0!important;flex-wrap:wrap}
 .vtools .tool{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#efe8f8;border:0;color:var(--ink);font:700 15px/1 Nunito,system-ui,sans-serif;cursor:pointer}
 .view #vDel{display:block;margin:28px auto 8px}
+
+/* ---- pasada de diseño estilo Apple ---- */
+/* tipografía: titulares apretados, texto normal neutro, etiquetas pequeñas un pelín abiertas */
+.sheet h2{letter-spacing:-.01em;line-height:1.02}
+.vinfo h2{font-size:34px}
+.sub{letter-spacing:0;line-height:1.45}
+.field>span,.vsec h3,.monpick h3{letter-spacing:.03em}
+.sheet.full>.sub{text-align:left}
+/* respuesta al pulsar, no al pasar el ratón */
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active:not(:disabled),.chips button:active,.tool:active{transform:scale(.97);transition:transform .1s ease-out}
+/* cabecera fija translúcida que se funde con el contenido, sin línea */
+.head.sticky{background:rgba(251,248,242,.78);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.head.sticky::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(rgba(251,248,242,.7),rgba(251,248,242,0));pointer-events:none}
+/* buscador: campo grande y claro */
+#q{display:block;min-height:54px;border-radius:18px;font-size:17px;padding:0 18px}
+.sheet .alt{border-radius:20px}
+/* foto del recuerdo: más contenida para que se vea el resto del formulario */
+.pick{aspect-ratio:auto;height:min(42vh,260px)}
+/* menos transparencia o más contraste si el móvil lo pide */
+@media (prefers-reduced-transparency: reduce){.head.sticky,.dock .bar,.empty{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-contrast: more){.sheet{border:1px solid var(--ink)}.sub,.field>span{color:var(--ink)}}
+@media (prefers-reduced-motion: reduce){.sheet{transition:opacity .2s ease!important}}
+
+/* editar marco y foto directamente sobre la foto */
+.vframe{position:relative}
+.ftools{position:absolute;top:6%;right:-6px;display:flex;flex-direction:column;gap:8px}
+.ftool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:56px;height:56px;border-radius:18px;border:0;cursor:pointer;
+  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);color:var(--ink);
+  box-shadow:0 6px 18px rgba(40,20,80,.18);font:700 11px/1 Nunito,system-ui,sans-serif;letter-spacing:.02em}
+.ftool[hidden]{display:none}
+/* arrastrar hacia abajo para cerrar */
+.sheet.dragging{transition:none!important}
