@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042306';
-import {createFog} from './fog.js?v=202612042306';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042306';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042306';
+import {LAND} from './land.js?v=202612042314';
+import {createFog} from './fog.js?v=202612042314';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042314';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042314';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042306';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042306';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042306';
+import {initMusic} from './music.js?v=202612042314';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042314';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042314';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -871,7 +871,10 @@ $('#closeBack').onclick=()=>exitClose();
 $('#vDel').onclick=async()=>{const b=$('#vDel');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Toca otra vez para quitarlo';return}
   const p=viewing;if(!p)return;try{await deletePlace(p);if(selected===p.id)selected=null;closeSheets()}catch(e){b.textContent='No se ha podido quitar'}};
 async function renderGrid(){const gd=$('#grid');gd.replaceChildren();$('#lSub').textContent=statsText();
-  const sorted=[...places].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
+  const dk=p=>{const d=String(p.date||'').trim();let m=d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return +m[1]*1e4+ +m[2]*100+ +m[3];m=d.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return y*1e4+ +m[2]*100+ +m[1]}return 0};
+  const ts=p=>{const c=p.created;return typeof c==='number'?c:c&&c.seconds?c.seconds*1e3:c&&c.toMillis?c.toMillis():0};
+  // de más reciente a más antiguo; los que no tienen fecha, al final
+  const sorted=[...places].sort((a,b)=>(dk(b)-dk(a))||(ts(b)-ts(a)));
   if(!sorted.length){const d=document.createElement('p');d.className='none';d.textContent='Todavía no hay recuerdos. Añade tu primer lugar y aparecerá aquí con su marco.';gd.append(d);return}
   for(const p of sorted){const b=document.createElement('button'),im=document.createElement('img'),bb=document.createElement('b'),sm=document.createElement('small');
     im.alt='';b.setAttribute('aria-label',esName(p.name));sm.textContent=fmtDate(p.date)||country(p.cc);b.append(im,sm);gd.append(b);
