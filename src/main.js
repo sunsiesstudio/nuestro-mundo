@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042330';
-import {createFog} from './fog.js?v=202612042330';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042330';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042330';
+import {LAND} from './land.js?v=202612042334';
+import {createFog} from './fog.js?v=202612042334';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042334';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042334';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042330';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042330';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042330';
+import {initMusic} from './music.js?v=202612042334';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042334';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042334';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -534,8 +534,12 @@ function layoutMarks(){if(closeMode){for(const m of marks.values())if(m.badge)m.
   const vis0=[...marks.values()].filter(m=>m.spr.visible);const placed=[];
   // Fotos del mismo país que se pisan: de lejos solo se ve la de la ciudad más grande con un "+N"; al acercarte se separan y salen todas
   for(const m of vis0){pv.copy(m.spr.position).project(camera);m.sx=(pv.x+1)/2*W;m.sy=(1-pv.y)/2*H;m.pw=m.spr.scale.x*H/(2*camera.position.distanceTo(m.spr.position)*tanF);m.under=null;m.more=0}
-  const byRank=[...vis0].sort((a,b)=>(b.rank-a.rank)||(a.ord-b.ord)),reps=[];
-  for(const m of byRank){const r=m.cc&&reps.find(q=>q.cc===m.cc&&Math.hypot(q.sx-m.sx,q.sy-m.sy)<Math.max(q.pw,m.pw)*(m.wasUnder?1.15:.95));if(r){m.under=r;r.more++}else reps.push(m)}
+  // grupos por país "en cadena": si Cádiz pisa a Sevilla y Sevilla pisa a Barcelona, van todas juntas bajo Barcelona
+  const par=new Map(vis0.map(m=>[m,m])),root=m=>{while(par.get(m)!==m){par.set(m,par.get(par.get(m)));m=par.get(m)}return m};
+  for(let i=0;i<vis0.length;i++)for(let j=i+1;j<vis0.length;j++){const a=vis0[i],b=vis0[j];if(!a.cc||a.cc!==b.cc)continue;
+    const lim=Math.max(a.pw,b.pw)*((a.wasUnder||b.wasUnder)?1.25:1.05);if(Math.hypot(a.sx-b.sx,a.sy-b.sy)<lim)par.set(root(a),root(b))}
+  const groups=new Map();for(const m of vis0){const r=root(m);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(m)}
+  const reps=[];for(const g of groups.values()){g.sort((a,b)=>(b.rank-a.rank)||(a.ord-b.ord));const r=g[0];r.more=g.length-1;reps.push(r);for(const m of g.slice(1))m.under=r}
   for(const m of vis0){m.wasUnder=!!m.under;if(m.under){m.va=(m.va??1)+(0-(m.va??1))*.2;m.spr.material.opacity*=m.va;if(m.va<.02)m.spr.visible=false;m.line.visible=false;if(m.badge)m.badge.style.opacity=0}}
   const vis=reps.sort((a,b)=>a.ord-b.ord);
   for(const m of vis){pv.copy(m.spr.position).project(camera);const sx=(pv.x+1)/2*W,sy=(1-pv.y)/2*H;const ppw=H/(2*camera.position.distanceTo(m.spr.position)*tanF);
