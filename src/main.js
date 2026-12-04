@@ -278,22 +278,29 @@ function buildPlace(p){
   const room=roomFor(p);const S=setFor(p),lms=S?layoutSet(S,p):[];
   if(lms.length){const ext=Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr));const f=Math.max(.6,Math.min(1,(room-.008)/ext));
     if(f<1){const c0=ll2v(S.lat,S.lon).normalize();for(const l of lms){l.x*=f;l.y*=f;l.fr*=f;l.g.scale.multiplyScalar(f);l.n=offs(c0,l.x,l.y)}}}
-  townMaxSp=Math.max(.03,room,lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.025:0);townAvoid=lms.length?lms:null;townSty=(S&&STY[CITY_STY[S.city]])||STY[SCC[p.cc]]||STY.elf;townMonH=lms.length?Math.max(...lms.map(l=>{lmBox.setFromObject(l.g);lmBox.getSize(lmSize);return lmSize.y})):1;townMinSp=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.016:0;  town(n,tier);if(!SHOW_TOWN){for(const k in B)B[k]=[];pave=null;glows.length=0;centers.length=before}townAvoid=null;townMinSp=0;townMaxSp=1;townSty=STY.elf;const myCenters=centers.splice(before);
+  townMaxSp=Math.max(.03,room,lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.025:0);townAvoid=lms.length?lms:null;townSty=(S&&STY[CITY_STY[S.city]])||STY[SCC[p.cc]]||STY.elf;townMonH=lms.length?Math.max(...lms.map(l=>{lmBox.setFromObject(l.g);lmBox.getSize(lmSize);return lmSize.y})):1;townMinSp=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.016:0;  const stHere=townSty;town(n,tier);if(!SHOW_TOWN){for(const k in B)B[k]=[];pave=null;glows.length=0;centers.length=before;
+    // seis casas y edificios de la zona alrededor del monumento, y nada más
+    const ext0=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr)):0,rad=ext0+.0065,rq=mulb(hash(p.id+'h')),a0=rq()*6.28,rc0=pick(stHere.roofs,rq);
+    for(let i=0;i<6;i++){const a=a0+i/6*Math.PI*2,d=offs(n,Math.cos(a)*rad,Math.sin(a)*rad);if(surf(d).r<WATER+.0012)continue;const yaw=-a+Math.PI/2,s2=.95+rq()*.2,wc=pick(stHere.walls,rq);
+      if(i%2===0){put(B.house,d,s2,yaw,{c:wc});if(stHere.roof==='flat')B.cap.push({p:d.clone().multiplyScalar(Math.max(surf(d).r,WATER)+.015*s2),n:d,s:s2*2.2,yaw,c:pick(stHere.caps,rq)});else put(stHere.roof==='gable'?B.gable:stHere.roof==='mansard'?B.mansard:B.roof,d,s2,yaw,{c:rc0})}
+      else{const floors=3+Math.round(rq()),h=floors*.0045;const o=put(B.block,d,s2*2.3,yaw,{h,c:wc});roofOn(d,o.r,h,s2,yaw,stHere,rc0,floors)}}}
+  townAvoid=null;townMinSp=0;townMaxSp=1;townSty=STY.elf;const myCenters=centers.splice(before);
   inst(rtG,rtMat,B.rt,o=>sc.set(o.s,o.h,o.s),inner);inst(rrG,roofMat,B.rr,null,inner);inst(rbG,goldMat,B.rb,null,inner);
   inst(hb,houseMat,B.house,null,inner);inst(rf,roofMat,B.roof,null,inner);inst(gable,roofMat,B.gable,null,inner);inst(mansard,roofMat,B.mansard,null,inner);inst(blk,blockMat,B.block,o=>sc.set(o.s,o.h,o.s),inner);inst(chimG,chimMat,B.chim,null,inner);inst(balcG,balcMat,B.balc,null,inner);inst(trencG,soft('#ffffff',{roughness:.3,metalness:.15}),B.trenc,null,inner);inst(wtG,soft('#b48d69'),B.wt,null,inner);inst(capG,roofMat,B.cap,null,inner);inst(tw,spireMat,B.tower,o=>sc.set(o.s,o.h,o.s),inner);inst(collarG,spireMat,B.collar,null,inner);inst(bandG,goldMat,B.band,null,inner);inst(tipG,goldMat,B.tip,null,inner);inst(dm,domeMat,B.dome,null,inner);
   if(pave)inner.add(pavePatch(pave));
   if(glows.length)inner.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(glows),tipMat));
   let target=Math.min(TIER[tier].sp,room)*1.8+.05;
-  for(const l of lms){const lg=l.g;lg.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});lg.position.copy(l.n.clone().multiplyScalar(Math.max(surf(l.n).r,WATER)));lg.quaternion.setFromUnitVectors(up,l.n);lg.rotateY(hash(l.key)%628/100);inner.add(lg);myCenters.push({n:l.n,r:l.fr+.002})}
+  for(const l of lms){const lg=l.g;lg.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});lg.position.copy(l.n.clone().multiplyScalar(Math.max(surf(l.n).r,WATER)));lg.quaternion.setFromUnitVectors(up,l.n);lg.rotateY(hash(l.key)%628/100);inner.add(lg)}
   if(lms.length){const ext=Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr));target=Math.max(target,ext*1.5+.04)}
   // Lo que se desbloquea es solo la ciudad: verde y niebla abierta justo alrededor, no media Europa.
   const townR=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.004:.008;const litR=Math.min(townR*1.4+.008,Math.max(.012,room*.8));target=Math.min(target,litR*1.25+.012);
   for(const l of lms)l.g.traverse(o=>{if(o.isMesh)o.userData.pid=p.id});
+  myCenters.push({n,r:litR*1.7+.012});// sin árboles grandes del bosque encima del lugar
   // un bosquecillo alegre alrededor del monumento (o del lugar, si no tiene)
-  if(!SHOW_TOWN){const rr=mulb(hash(p.id+'g')),gR=[],gB=[],gC=[];const r0=lms.length?townR-.001:.002,r1=Math.max(r0+.008,litR*1.65);const N=Math.round(40+r1*1400);
+  if(!SHOW_TOWN){const rr=mulb(hash(p.id+'g')),gR=[],gB=[],gC=[];const r0=(lms.length?townR:.004)+.009,r1=Math.max(r0+.008,litR*1.65);const N=Math.round(14+r1*500);
     for(let i=0;i<N;i++){const a=rr()*6.283,rad=r0+Math.sqrt(rr())*(r1-r0);const d=offs(n,Math.cos(a)*rad,Math.sin(a)*rad);if(surf(d).r<WATER+.0012)continue;
-      const k=rr(),s2=.9+rr()*.5;const o={p:d.clone().multiplyScalar(surf(d).r),n:d,s:s2,yaw:rr()*6.28,c:pick(crownCols,rr).clone()};(k<.6?gR:k<.85?gB:gC).push(o)}
-    inst(trunk,soft('#efe4d2'),gR,null,inner);inst(crown,leaf(),gR,null,inner);inst(bushG,leaf(),gB,null,inner);inst(cyp,leaf(),gC.map(o=>({...o,c:new THREE.Color(pick(['#5fae7f','#6cbc8a','#4fa274'],rr))})),null,inner)}
+      const k=rr(),s2=.6+rr()*.35;const o={p:d.clone().multiplyScalar(surf(d).r),n:d,s:s2,yaw:rr()*6.28,c:pick(crownCols,rr).clone()};(k<.6?gR:k<.85?gB:gC).push(o)}
+    const silver=soft('#f1edf8',{roughness:.35,metalness:.35});inst(eTrunk,silver,gR,null,inner);inst(eCrown,leaf(),gR,null,inner);inst(eTrunk,silver,gC,null,inner);inst(eWillow,leaf(),gC,null,inner);inst(bushG,leaf(),gB,null,inner)}
   // chispas de luz que suben despacio sobre la ciudad
   const MN=26,mb=[],mpos=new Float32Array(MN*3);const rr=mulb(hash(p.id+'m'));
   for(let i=0;i<MN;i++){const a=rr()*6.283,rad=Math.sqrt(rr())*Math.min(target*.8,.07);const d=offs(n,Math.cos(a)*rad,Math.sin(a)*rad);mb.push({b:d.clone().multiplyScalar(Math.max(surf(d).r,WATER)),d,h:rr()*.06,sp:.004+rr()*.008})}
@@ -333,10 +340,14 @@ function stepEffects(now,dt){
 
 // trees: round puffy crowns built from several spheres, shaded darker underneath
 
-function puff(parts){const gs=parts.map(([r,x,y,z])=>{const g=new THREE.IcosahedronGeometry(r,2);g.translate(x,y,z);return g});let g=mergeGeometries(gs);g.deleteAttribute('uv');g=mergeVertices(g);
+function puff(parts,hi){const gs=parts.map(([r,x,y,z])=>{const g=hi?new THREE.SphereGeometry(r,22,16):new THREE.IcosahedronGeometry(r,2);g.translate(x,y,z);return g});let g=mergeGeometries(gs);g.deleteAttribute('uv');g=mergeVertices(g);
   const p=g.attributes.position,c=new Float32Array(p.count*3);let y0=1e9,y1=-1e9;for(let i=0;i<p.count;i++){y0=Math.min(y0,p.getY(i));y1=Math.max(y1,p.getY(i))}
   for(let i=0;i<p.count;i++){const t=(p.getY(i)-y0)/(y1-y0);const k=.72+.38*t;c.set([k,k,k],i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();return g}
 const trunk=new THREE.CylinderGeometry(.0022,.0038,.026,6);trunk.translate(0,.013,0);
+// árbol élfico de detalle para los bosquecillos de cada lugar: tronco plateado esbelto y copa en capas, sin facetas
+const eTrunk=(()=>{const g=new THREE.LatheGeometry([[.0024,0],[.0016,.006],[.0012,.018],[.0011,.03],[0,.031]].map(([a,b])=>new THREE.Vector2(a,b)),12);return g})();
+const eCrown=(()=>{const g=puff([[.0085,0,.03,0],[.0074,.0062,.0265,.002],[.0072,-.0058,.0268,-.002],[.0068,.002,.027,.0062],[.0066,-.002,.0275,-.006],[.0064,0,.0375,0],[.0046,0,.0445,0]],true);g.scale(1,.9,1);return g})();
+const eWillow=(()=>{const g=puff([[.0072,0,.033,0],[.005,.0062,.027,0],[.005,-.0062,.027,0],[.005,0,.027,.0062],[.005,0,.027,-.0062],[.0036,.0075,.02,.002],[.0036,-.0075,.02,-.002],[.0036,.002,.02,.0075],[.0036,-.002,.02,-.0075]],true);return g})();
 const crown=puff([[.0115,0,.033,0],[.0085,.0078,.028,.002],[.0085,-.0072,.029,-.003],[.008,.001,.03,.0078],[.0078,-.002,.042,-.001]]);
 const bushG=puff([[.0075,0,.006,0],[.006,.0065,.004,.002],[.0058,-.006,.0045,-.002]]);
 const cyp=puff([[.0068,0,.018,0],[.006,0,.028,0],[.0048,0,.037,0],[.0032,0,.044,0]]);
