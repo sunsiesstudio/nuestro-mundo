@@ -343,3 +343,11 @@ body.gifting .top,body.gifting .dock,body.gifting .vinyl-wrap,body.gifting .gift
 /* buscar y editar a pantalla completa en el móvil, para que haya sitio para escribir */
 .sheet.full{max-height:none}
 @media(min-width:860px){.sheet.full.mob{left:auto;right:24px;top:24px;bottom:24px;width:420px;border-radius:30px;transform:translateX(calc(100% + 40px))}.sheet.full.mob.show{transform:none}}
+
+/* elegir monumento */
+.monpick{margin:18px 0 4px}
+.monpick h3{font:700 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 16px;border-radius:999px;background:#efe8f8;color:var(--ink);font-weight:700;font-size:14px;border:2px solid transparent}
+.chips button[aria-pressed=true]{background:#fff;border-color:var(--gold2);box-shadow:0 4px 14px rgba(201,154,62,.25)}
+.chips button:disabled{opacity:.6}

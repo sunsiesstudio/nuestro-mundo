@@ -63,20 +63,20 @@ export const LANDMARKS = [
 
 // Ciudades con varios monumentos: aparecen todos alrededor del centro de la ciudad.
 export const CITY_SETS = [
-  {city: 'Barcelona', lat: 41.39, lon: 2.165, items: [['sagrada', 'Sagrada Família']]},
-  {city: 'Madrid', lat: 40.418, lon: -3.698, items: [['alcala', 'Puerta de Alcalá']]},
-  {city: 'Sevilla', lat: 37.385, lon: -5.99, items: [['giralda', 'Giralda']]},
-  {city: 'Londres', lat: 51.507, lon: -0.12, items: [['bigben', 'Big Ben']]},
-  {city: 'París', lat: 48.857, lon: 2.335, items: [['eiffel', 'Torre Eiffel']]},
-  {city: 'Roma', lat: 41.895, lon: 12.48, items: [['colosseo', 'Coliseo']]},
-  {city: 'Berlín', lat: 52.517, lon: 13.39, items: [['brandenburg', 'Puerta de Brandeburgo']]},
-  {city: 'Ámsterdam', lat: 52.37, lon: 4.895, items: [['windmill', 'Molino']]},
-  {city: 'Lisboa', lat: 38.715, lon: -9.17, items: [['belem', 'Torre de Belém']]},
-  {city: 'Estambul', lat: 41.02, lon: 28.98, items: [['mosque', 'Santa Sofía']]},
-  {city: 'Nueva York', lat: 40.73, lon: -73.99, items: [['liberty', 'Estatua de la Libertad']]},
-  {city: 'Tokio', lat: 35.68, lon: 139.75, items: [['tokyotower', 'Torre de Tokio']]},
+  {city: 'Barcelona', lat: 41.39, lon: 2.165, items: [['sagrada', 'Sagrada Família'], ['batllo', 'Casa Batlló'], ['parkguell', 'Park Güell']]},
+  {city: 'Madrid', lat: 40.418, lon: -3.698, items: [['alcala', 'Puerta de Alcalá'], ['palacio', 'Palacio Real'], ['cibeles', 'Cibeles']]},
+  {city: 'Sevilla', lat: 37.385, lon: -5.99, items: [['giralda', 'Giralda'], ['plazaespana', 'Plaza de España'], ['torreoro', 'Torre del Oro']]},
+  {city: 'Londres', lat: 51.507, lon: -0.12, items: [['bigben', 'Big Ben'], ['towerbridge', 'Tower Bridge'], ['eye', 'London Eye']]},
+  {city: 'París', lat: 48.857, lon: 2.335, items: [['eiffel', 'Torre Eiffel'], ['arc', 'Arco del Triunfo'], ['notredame', 'Notre-Dame']]},
+  {city: 'Roma', lat: 41.895, lon: 12.48, items: [['colosseo', 'Coliseo'], ['stpeters', 'San Pedro'], ['pantheon', 'Panteón']]},
+  {city: 'Berlín', lat: 52.517, lon: 13.39, items: [['brandenburg', 'Puerta de Brandeburgo'], ['fernsehturm', 'Torre de televisión'], ['reichstag', 'Reichstag']]},
+  {city: 'Ámsterdam', lat: 52.37, lon: 4.895, items: [['windmill', 'Molino'], ['canal', 'Casas del canal'], ['rijks', 'Rijksmuseum']]},
+  {city: 'Lisboa', lat: 38.715, lon: -9.17, items: [['belem', 'Torre de Belém'], ['elevador', 'Elevador de Santa Justa'], ['cristorei', 'Cristo Rei']]},
+  {city: 'Estambul', lat: 41.02, lon: 28.98, items: [['mosque', 'Santa Sofía'], ['bluemosque', 'Mezquita Azul'], ['galata', 'Torre de Gálata']]},
+  {city: 'Nueva York', lat: 40.73, lon: -73.99, items: [['liberty', 'Estatua de la Libertad'], ['empire', 'Empire State'], ['brooklyn', 'Puente de Brooklyn']]},
+  {city: 'Tokio', lat: 35.68, lon: 139.75, items: [['tokyotower', 'Torre de Tokio'], ['skytree', 'Skytree'], ['pagoda', 'Pagoda de Sensō-ji']]},
 ];
-// Un solo monumento por ciudad, el más característico.
+// Tres monumentos para elegir por ciudad; el primero sale por defecto.
 // Cada monumento suelto de LANDMARKS cuenta como una ciudad con un solo monumento.
 export function citySets() {
   const near = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) < 1.2;

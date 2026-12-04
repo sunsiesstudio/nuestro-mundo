@@ -2,7 +2,21 @@
 // (piedra perla, oro, cristales que brillan, faroles, hiedra y flores alrededor).
 // Cada uno se construye con el eje Y hacia arriba y la base en y = 0.
 
-export const HEROES = new Set(['sagrada', 'eiffel', 'bigben', 'colosseo', 'alcala', 'giralda', 'brandenburg', 'windmill', 'belem', 'mosque', 'liberty', 'tokyotower']);
+let HALO = null;
+function haloTex(THREE) {
+  if (HALO) return HALO;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,250,235,1)'); r.addColorStop(.3, 'rgba(255,230,180,.55)'); r.addColorStop(1, 'rgba(255,220,170,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); HALO = new THREE.CanvasTexture(c); HALO.colorSpace = THREE.SRGBColorSpace; return HALO;
+}
+function halo(THREE, parent, x, y, z, s, color = '#ffe9b8', op = .8) {
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({map: haloTex(THREE), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op}));
+  m.position.set(x, y, z); m.scale.setScalar(s); parent.add(m); return m;
+}
+
+export const HEROES = new Set(['sagrada', 'eiffel', 'bigben', 'colosseo', 'alcala', 'giralda', 'brandenburg', 'windmill', 'belem', 'mosque', 'liberty', 'tokyotower',
+  'empire', 'brooklyn', 'towerbridge', 'eye', 'arc', 'notredame', 'batllo', 'parkguell', 'palacio', 'cibeles', 'plazaespana', 'torreoro', 'stpeters', 'pantheon',
+  'fernsehturm', 'reichstag', 'canal', 'rijks', 'cristorei', 'elevador', 'galata', 'bluemosque', 'skytree', 'pagoda']);
 
 export function buildHero(k, THREE) {
   const g = new THREE.Group();
@@ -26,9 +40,10 @@ export function buildHero(k, THREE) {
   const dome = (r, c, x = 0, y = 0, z = 0, o, p) => add(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), c, x, y, z, o, p);
   const lathe = (pts, c, x = 0, y = 0, z = 0, seg = 24, o, p) => add(new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg), c, x, y, z, o, p);
   const torus = (r, t, c, x = 0, y = 0, z = 0, arc = Math.PI * 2, o, p) => { const m = add(new THREE.TorusGeometry(r, t, 8, 32, arc), c, x, y, z, o, p); return m; };
+  const ped = (w, h, d, c, x, y, z) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.closePath(); const m = add(new THREE.ExtrudeGeometry(sh, {depth: d, bevelEnabled: false}), c, x, y, z - d / 2); return m; };
   const ring = (n, rad, fn, a0 = 0) => { for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2; fn(Math.cos(a) * rad, Math.sin(a) * rad, a, i); } };
-  const crystal = (x, y, z, s, c = '#d9ccff') => { const m = add(new THREE.OctahedronGeometry(s), c, x, y, z, glowO(c)); m.scale.y = 1.8; return m; };
-  const lantern = (x, z, h = .012) => { cyl(.0006, .0008, h, '#6f6892', x, 0, z, 6); sph(.0017, '#fff1c4', x, h + .0012, z, glowO('#ffd98a')); cone(.0019, .0018, gold, x, h + .0024, z, 8, goldO); };
+  const crystal = (x, y, z, s, c = '#d9ccff') => { const m = add(new THREE.OctahedronGeometry(s), c, x, y, z, glowO(c)); m.scale.y = 1.8; halo(THREE, g, x, y, z, s * 9, c, .7); return m; };
+  const lantern = (x, z, h = .012) => { cyl(.0006, .0008, h, '#6f6892', x, 0, z, 6); sph(.0017, '#fff1c4', x, h + .0012, z, glowO('#ffd98a')); halo(THREE, g, x, h + .0012, z, .012, '#ffd98a', .6); cone(.0019, .0018, gold, x, h + .0024, z, 8, goldO); };
   const flag = (x, y, z, c) => { cyl(.0004, .0004, .014, gold, x, y, z, 6, goldO); const f = box(.0001, .005, .007, c, x, y + .008, z + .0035); f.material = M(c, {side: THREE.DoubleSide}); };
   const ivy = (x, y, z, r, n = 5) => { for (let i = 0; i < n; i++) sph(r * (.6 + (i % 3) * .2), i % 4 === 0 ? P.bloom : (i % 2 ? P.leaf : P.leaf2), x + Math.sin(i * 2.1) * r, y + i * r * .55, z + Math.cos(i * 1.7) * r); };
   const arch = (x, y, z, w, h, d, c, rotY = 0, p) => { // arco: dos pilares y medio toro
@@ -38,13 +53,7 @@ export function buildHero(k, THREE) {
     return grp;
   };
   // Jardín élfico: plataforma con escalones, césped, flores y faroles.
-  const garden = (R, lanterns = 6) => {
-    cyl(R, R + .003, .0025, P.warm, 0, -.0025, 0, 40);
-    cyl(R - .003, R, .0018, P.stone, 0, -.0002, 0, 40);
-    torus(R - .0015, .0006, gold, 0, .0016, 0, Math.PI * 2, goldO).rotation.x = Math.PI / 2;
-    ring(Math.round(R * 900), R - .006, (x, z, a, i) => sph(.0018 + (i % 3) * .0004, [P.leaf, P.leaf2, P.bloom, P.leaf, P.bloom2][i % 5], x, .0028, z));
-    ring(lanterns, R - .0025, (x, z) => lantern(x, z), Math.PI / lanterns);
-  };
+  const garden = () => {}; // sin plaza: las casas van pegadas al monumento
 
   switch (k) {
     case 'sagrada': {
@@ -157,8 +166,8 @@ export function buildHero(k, THREE) {
       box(.074, .004, .017, P.sand, 0, .031, 0);
       box(.074, .0015, .018, gold, 0, .035, 0, goldO);
       // frontón central con escudo y estatuas
-      const fr = add(new THREE.CylinderGeometry(.016, .016, .015, 3), P.stone, 0, .043, 0); fr.rotation.z = Math.PI / 2; fr.rotation.y = Math.PI / 2; fr.scale.set(1, 1, .45);
-      sph(.0035, P.rose, 0, .044, .008); crystal(0, .056, 0, .0022, '#ffe7a8');
+      ped(.036, .012, .012, P.stone, 0, .0362, 0);
+      sph(.0028, P.rose, 0, .041, .0062); crystal(0, .052, 0, .0022, '#ffe7a8');
       for (const x of [-.026, -.012, .012, .026]) { cyl(.0014, .0018, .007, P.stone, x, .0365, .004, 8); sph(.0018, '#fffaf0', x, .0455, .004); }
       for (const x of [-.03, .03]) { box(.01, .005, .012, P.stone, x, .0365, 0); sph(.003, gold, x, .044, 0, goldO); }
       ivy(-.036, .004, .008, .0024); ivy(.036, .004, .008, .0024); flag(-.03, .04, -.004, P.rose); flag(.03, .04, -.004, P.lilac);
@@ -231,7 +240,6 @@ export function buildHero(k, THREE) {
       }
       void cap; ivy(.012, 0, .006, .0024); ivy(-.012, 0, -.004, .0022);
       // un canalito con agua
-      const w = add(new THREE.BoxGeometry(.06, .0012, .007), '#8fc9e2', 0, .0006, .025, {roughness: .15, metalness: .1}); void w;
       break;
     }
     case 'belem': {
@@ -250,7 +258,6 @@ export function buildHero(k, THREE) {
       for (const [x, z] of [[-.009, -.0158], [.009, -.0158], [-.009, -.0002], [.009, -.0002]]) { cyl(.0016, .0016, .006, P.stone, x, .05, z, 10); dome(.0018, P.mint, x, .056, z); }
       crystal(0, .058, -.008, .0018, '#ffe7a8'); flag(0, .05, -.008, P.sky);
       // agua del Tajo delante
-      add(new THREE.BoxGeometry(.08, .001, .02), '#8fc9e2', 0, .0005, .032, {roughness: .15});
       ivy(-.019, 0, .005, .0022); ivy(.019, 0, -.006, .0022);
       break;
     }
@@ -319,8 +326,299 @@ export function buildHero(k, THREE) {
       for (const [x, z] of [[.02, .02], [-.02, -.02]]) ivy(x, 0, z, .0024);
       break;
     }
+
+    // ---------- alternativas para elegir ----------
+    case 'empire': {
+      // escalonado art déco con ventanas que brillan, coronado por una aguja de cristal
+      const tiers = [[.034, .026, .03], [.026, .05, .024], [.02, .02, .019], [.015, .012, .014], [.011, .008, .01]];
+      let y = 0;
+      for (const [w, h, d] of tiers) {
+        box(w, h, d, P.stone, 0, y, 0);
+        const rows = Math.round(h / .0045);
+        for (let r = 0; r < rows; r++) for (const s of [-1, 1]) {
+          add(new THREE.BoxGeometry(w * .82, .0026, .0004), P.lilac, 0, y + .0025 + r * .0045, s * (d / 2 + .0002), glowO('#bfa8ff'));
+          add(new THREE.BoxGeometry(.0004, .0026, d * .82), P.lilac, s * (w / 2 + .0002), y + .0025 + r * .0045, 0, glowO('#bfa8ff'));
+        }
+        for (let i = -2; i <= 2; i++) { box(.0009, h, .0009, P.sand, i * w / 5, y, d / 2 + .0004); box(.0009, h, .0009, P.sand, i * w / 5, y, -d / 2 - .0004); }
+        box(w + .002, .0012, d + .002, gold, 0, y + h, 0, goldO);
+        y += h + .0012;
+      }
+      lathe([[.0048, 0], [.0044, .008], [.0032, .016], [.0022, .022], [.0012, .03], [0, .034]], P.stone, 0, y, 0, 8);
+      for (let j = 0; j < 4; j++) torus(.0045 - j * .0008, .0004, gold, 0, y + .004 + j * .006, 0, Math.PI * 2, goldO).rotation.x = Math.PI / 2;
+      ring(8, .0044, (x, z, a) => { const f = add(new THREE.BoxGeometry(.0006, .012, .0016), P.sky, x, y + .006, z, glowO('#cfe8ff')); f.rotation.y = -a; });
+      cyl(.0004, .0007, .016, gold, 0, y + .034, 0, 8, goldO); crystal(0, y + .053, 0, .0022, '#ffe7a8');
+      ivy(.017, 0, .015, .0024); ivy(-.017, 0, -.015, .0022);
+      break;
+    }
+    case 'brooklyn': {
+      // puente colgante con torres góticas y cables de luz
+      const L = .1;
+      add(new THREE.BoxGeometry(L, .0018, .008), '#b48d69', 0, .012, 0);
+      for (const z of [-.0042, .0042]) box(L, .0016, .0005, gold, 0, .0138, z, goldO);
+      for (const x of [-.026, .026]) {
+        box(.008, .044, .011, P.stone, x, 0, 0);
+        for (const z of [-.0028, .0028]) arch(x, .018, z, .0028, .016, .009, P.lilac, Math.PI / 2);
+        for (const [dx, dz] of [[-.0035, -.005], [.0035, -.005], [-.0035, .005], [.0035, .005]]) cone(.0014, .007, P.slate, x + dx, .044, dz, 8);
+        crystal(x, .055, 0, .0014);
+      }
+      for (const z of [-.0045, .0045]) {
+        const pts = []; for (let i = 0; i <= 24; i++) { const x = -L / 2 + i / 24 * L; const t = Math.abs(x) <= .026 ? (Math.abs(x) / .026) : 1 - (Math.abs(x) - .026) / (L / 2 - .026); const y = Math.abs(x) <= .026 ? .016 + .026 * Math.pow(Math.abs(x) / .026, 2) : .014 + .028 * Math.max(0, 1 - (Math.abs(x) - .026) / (L / 2 - .026)); void t; pts.push(new THREE.Vector3(x, y, z)); }
+        add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, .0004, 4), gold, 0, 0, 0, goldO);
+        for (let i = 1; i < 24; i += 2) { const p = pts[i]; cyl(.00015, .00015, p.y - .0138, '#fff1c4', p.x, .0138, z, 4, glowO('#ffe7a8')); }
+      }
+      break;
+    }
+    case 'towerbridge': {
+      box(.024, .002, .007, '#b48d69', -.04, .012, 0); box(.024, .002, .007, '#b48d69', .04, .012, 0);
+      for (const x of [-.016, .016]) {
+        box(.012, .05, .012, P.stone, x, 0, 0);
+        for (let j = 0; j < 4; j++) for (const s of [-1, 1]) add(new THREE.BoxGeometry(.003, .006, .0004), P.lilac, x, .012 + j * .009, s * .0062, glowO('#bfa8ff'));
+        for (const [dx, dz] of [[-.0055, -.0055], [.0055, -.0055], [-.0055, .0055], [.0055, .0055]]) { cyl(.0016, .0016, .054, P.warm, x + dx, 0, dz, 10); cone(.0022, .012, P.slate, x + dx, .054, dz, 10); crystal(x + dx, .069, dz, .0008); }
+        cone(.0075, .018, P.slate, x, .05, 0, 4).rotation.y = Math.PI / 4; crystal(x, .071, 0, .0014, '#ffe7a8');
+      }
+      box(.02, .0024, .006, '#b48d69', 0, .012, 0); box(.02, .003, .006, P.sky, 0, .043, 0);
+      for (const z of [-.003, .003]) { const pts = [new THREE.Vector3(-.04, .02, z), new THREE.Vector3(-.026, .032, z), new THREE.Vector3(-.022, .04, z)]; add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, .0005, 4), '#8fb3e6'); const q = pts.map(v => new THREE.Vector3(-v.x, v.y, v.z)); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), 12, .0005, 4), '#8fb3e6'); }
+      flag(-.016, .068, 0, P.rose); flag(.016, .068, 0, P.lilac);
+      break;
+    }
+    case 'eye': {
+      const w = new THREE.Group(); w.position.y = .05; w.userData.spin = .15; g.add(w);
+      torus(.044, .0012, '#fdfbff', 0, 0, 0, Math.PI * 2, {metalness: .3, roughness: .3}, w); torus(.04, .0006, gold, 0, 0, 0, Math.PI * 2, goldO, w);
+      for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2; const sp = add(new THREE.CylinderGeometry(.00025, .00025, .044, 4), '#fdfbff', Math.cos(a) * .022, Math.sin(a) * .022, 0, undefined, w); sp.rotation.z = a + Math.PI / 2; const c = add(new THREE.CapsuleGeometry(.0016, .002, 4, 8), i % 2 ? P.sky : P.rose, Math.cos(a) * .045, Math.sin(a) * .045, 0, glowO(i % 2 ? '#cfe8ff' : '#ffd0de'), w); c.rotation.z = Math.PI / 2; }
+      sph(.003, gold, 0, 0, 0, goldO, w); halo(THREE, w, 0, 0, 0, .02, '#ffe9b8', .5);
+      for (const s of [-1, 1]) { const leg = add(new THREE.CylinderGeometry(.0008, .0014, .056, 8), '#fdfbff', s * .012, .025, -.004); leg.rotation.z = s * .4; }
+      break;
+    }
+    case 'arc': {
+      for (const x of [-.012, .012]) { box(.012, .046, .016, P.stone, x, 0, 0); for (const z of [-.0082, .0082]) { box(.008, .016, .0008, P.warm, x, .006, z); add(new THREE.BoxGeometry(.006, .012, .0004), P.lilac, x, .028, z * 1.01, glowO('#bfa8ff')); } }
+      arch(0, 0, 0, .014, .036, .016, P.stone);
+      arch(0, 0, 0, .009, .022, .036, P.warm, Math.PI / 2);
+      box(.038, .012, .017, P.stone, 0, .046, 0); box(.04, .0016, .018, gold, 0, .058, 0, goldO);
+      for (let i = 0; i < 12; i++) box(.0018, .0028, .0004, P.sand, -.0165 + i * .003, .05, .0087);
+      for (let i = 0; i < 9; i++) sph(.0014, gold, -.016 + i * .004, .0605, 0, goldO);
+      const fl = add(new THREE.CylinderGeometry(.002, .0024, .0016, 12), '#ffd98a', 0, .0008, 0, glowO('#ffcf6a')); void fl; halo(THREE, g, 0, .003, 0, .012, '#ffcf6a', .7);
+      ring(12, .03, (x, z, a, i) => { if (i % 2) lantern(x, z, .01); else ivy(x, 0, z, .0018, 3); });
+      break;
+    }
+    case 'notredame': {
+      box(.05, .024, .02, P.stone, -.012, 0, 0);
+      for (let i = 0; i < 6; i++) for (const z of [-.0105, .0105]) { const x = -.034 + i * .0085; box(.002, .03, .003, P.sand, x, 0, z * 1.15); const fb = add(new THREE.CylinderGeometry(.0004, .0004, .012, 4), P.sand, x, .028, z * .7); fb.rotation.x = z > 0 ? -.8 : .8; add(new THREE.BoxGeometry(.004, .012, .0004), P.lilac, x + .004, .012, z, glowO('#bfa8ff')); }
+      const r = add(new THREE.CylinderGeometry(.013, .013, .03, 3), P.slate, -.012, .03, 0); r.rotation.z = Math.PI / 2; r.rotation.x = Math.PI / 6; r.scale.set(1, 1.6, .5);
+      box(.024, .05, .022, P.stone, .022, 0, 0);
+      for (const z of [-.0065, .0065]) { box(.009, .016, .009, P.stone, .022, .05, z); for (const dz of [-.003, .003]) add(new THREE.BoxGeometry(.0004, .012, .0018), P.lilac, .0265, .052, z + dz, glowO('#bfa8ff')); box(.0095, .0012, .0095, gold, .022, .066, z, goldO); }
+      for (let j = 0; j < 3; j++) arch(.0342, .004, (j - 1) * .007, .0055, .014, .0012, P.warm, Math.PI / 2);
+      const rose = add(new THREE.CylinderGeometry(.0055, .0055, .0006, 24), '#c9b6ef', .0343, .033, 0, glowO('#d6c6ff')); rose.rotation.z = Math.PI / 2; halo(THREE, g, .036, .033, 0, .016, '#d6c6ff', .5);
+      for (let i = 0; i < 10; i++) sph(.0012, '#fffaf0', .0345, .045, -.009 + i * .002);
+      cyl(.0012, .002, .026, P.slate, -.006, .036, 0, 8); crystal(-.006, .065, 0, .0012, '#ffe7a8');
+      ivy(-.036, 0, .011, .0022); ivy(.034, 0, -.011, .0022);
+      break;
+    }
+    case 'batllo': {
+      box(.03, .05, .016, '#d6f0ea', 0, 0, 0);
+      const tiles = ['#7fc0d8', '#9fd6a8', '#c9b6ef', '#f5c6d4', '#f6dd9b', '#8fb3e6'];
+      for (let i = 0; i < 60; i++) { const x = -.013 + (i % 10) * .0029, y = .016 + Math.floor(i / 10) * .0055; sph(.0009, tiles[i % 6], x + (Math.floor(i / 10) % 2) * .0012, y, .0083, {roughness: .3, metalness: .2}); }
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) { const b = add(new THREE.TorusGeometry(.0022, .0005, 6, 12, Math.PI), '#fdfbff', -.008 + i * .008, .02 + j * .008, .009); void b; add(new THREE.BoxGeometry(.003, .004, .0004), P.lilac, -.008 + i * .008, .018 + j * .008, .0084, glowO('#bfa8ff')); }
+      for (let i = 0; i < 5; i++) { const x = -.01 + i * .005; cyl(.0012, .0018, .012, '#fdfbff', x, 0, .0085, 8); }
+      const roof = add(new THREE.CapsuleGeometry(.006, .026, 6, 16), '#5fb8a8', 0, .053, 0, {roughness: .25, metalness: .3}); roof.rotation.z = Math.PI / 2; roof.scale.set(1, 1, .8);
+      for (let i = 0; i < 9; i++) sph(.0013, i % 2 ? P.rose : P.bloom2, -.016 + i * .004, .058, 0, {roughness: .3});
+      cyl(.0018, .0018, .014, '#f6eedf', .012, .05, .004, 12); sph(.0026, P.bloom2, .012, .0665, .004); add(new THREE.BoxGeometry(.0009, .006, .0009), gold, .012, .072, .004, goldO); add(new THREE.BoxGeometry(.004, .0009, .0009), gold, .012, .072, .004, goldO);
+      crystal(.012, .079, .004, .0012, '#ffe7a8');
+      break;
+    }
+    case 'parkguell': {
+      // casita de cuento con tejado de merengue, banco ondulado de trencadís y el dragón
+      box(.016, .014, .014, '#f0d6b4', -.012, 0, 0);
+      lathe([[.011, 0], [.009, .004], [.0055, .008], [.003, .011], [.0012, .014], [0, .015]], '#fdfbff', -.012, .014, 0, 20, {roughness: .4});
+      for (let i = 0; i < 6; i++) sph(.001, ['#d9534f', '#e6c068', '#7fc0d8'][i % 3], -.012 + Math.cos(i) * .006, .016 + i * .0015, Math.sin(i) * .006);
+      cyl(.0016, .0022, .026, '#f0d6b4', .002, 0, -.004, 12); for (let j = 0; j < 6; j++) torus(.0021, .0004, j % 2 ? P.sky : '#fdfbff', .002, .004 + j * .0035, -.004, Math.PI * 2).rotation.x = Math.PI / 2;
+      add(new THREE.SphereGeometry(.003, 14, 10), '#fdfbff', .002, .028, -.004); add(new THREE.BoxGeometry(.0008, .006, .0008), gold, .002, .032, -.004, goldO); add(new THREE.BoxGeometry(.004, .0008, .0008), gold, .002, .033, -.004, goldO);
+      const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new THREE.Vector3(-.03 + t * .06, .004, .015 + Math.sin(t * Math.PI * 4) * .004)); }
+      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .0024, 8), '#9fd6c4', 0, 0, 0, {roughness: .3, metalness: .15});
+      for (let i = 0; i < 30; i += 2) sph(.0009, ['#f5c6d4', '#f6dd9b', '#8fb3e6', '#c9b6ef'][i % 4], pts[i].x, pts[i].y + .0024, pts[i].z);
+      const dr = add(new THREE.CapsuleGeometry(.0025, .008, 6, 10), '#6fc2a0', .02, .004, .002, {roughness: .3, metalness: .2}); dr.rotation.z = 1.1;
+      for (let i = 0; i < 5; i++) sph(.001, ['#f6dd9b', '#d9534f', '#8fb3e6'][i % 3], .016 + i * .0018, .003 + i * .0014, .0045);
+      ivy(-.022, 0, -.008, .0024); crystal(-.012, .033, 0, .0014, '#ffe7a8');
+      break;
+    }
+    case 'palacio': {
+      box(.07, .024, .036, P.stone, 0, 0, 0);
+      for (let i = 0; i < 13; i++) { const x = -.033 + i * .0055; cyl(.0009, .001, .016, '#fffaf0', x, .006, .0185, 8); add(new THREE.BoxGeometry(.0026, .006, .0004), P.lilac, x + .0027, .012, .0182, glowO('#bfa8ff')); add(new THREE.BoxGeometry(.0024, .0034, .0004), P.lilac, x + .0027, .0035, .0182, glowO('#bfa8ff')); }
+      box(.072, .002, .038, gold, 0, .024, 0, goldO);
+      for (let i = 0; i < 16; i++) { const x = -.034 + i * .0045; cyl(.0007, .0009, .0035, P.sand, x, .026, .0175, 8); }
+      for (let i = 0; i < 8; i++) sph(.0016, '#fffaf0', -.031 + i * .0088, .032, .0175);
+      box(.018, .01, .03, P.stone, 0, .024, 0); dome(.0065, '#a8b8d6', 0, .034, 0); crystal(0, .045, 0, .0018, '#ffe7a8');
+      flag(-.034, .026, -.016, P.rose); flag(.034, .026, -.016, P.lilac);
+      for (const x of [-.02, .02]) ivy(x, 0, .02, .002, 4);
+      break;
+    }
+    case 'cibeles': {
+      // fuente con la diosa en su carro de leones y el palacio detrás
+      cyl(.026, .028, .003, P.stone, 0, 0, 0, 40); cyl(.024, .024, .0016, '#8fd0e6', 0, .003, 0, 40, {roughness: .1, metalness: .1});
+      ring(10, .016, (x, z) => { cyl(.0002, .0006, .008, '#cfeaff', x, .004, z, 6, glowO('#dff4ff')); });
+      box(.014, .006, .008, P.stone, 0, .004, 0);
+      for (const x of [-.0035, .0035]) { const l = add(new THREE.CapsuleGeometry(.0018, .004, 4, 8), gold, x, .013, .005, goldO); l.rotation.x = Math.PI / 2; sph(.0016, gold, x, .0155, .009, goldO); }
+      box(.007, .004, .006, gold, 0, .011, -.001, goldO);
+      lathe([[.003, 0], [.0022, .006], [.0016, .01], [0, .0115]], '#fffaf0', 0, .015, -.002, 14); sph(.0014, '#fffaf0', 0, .028, -.002); crystal(0, .033, -.002, .001, '#ffe7a8');
+      box(.05, .036, .012, P.stone, 0, 0, -.036); cyl(.004, .004, .056, P.stone, 0, 0, -.036, 12); cone(.0045, .012, P.slate, 0, .056, -.036, 12); crystal(0, .071, -.036, .0012);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(.003, .004, .0004), P.lilac, -.019 + i * .0076, .006 + j * .0075, -.0298, glowO('#bfa8ff'));
+      halo(THREE, g, 0, .01, 0, .03, '#cfeaff', .35);
+      break;
+    }
+    case 'plazaespana': {
+      const R = .042;
+      for (let i = 0; i <= 18; i++) { const a = Math.PI + i / 18 * Math.PI; const x = Math.cos(a) * R, z = Math.sin(a) * R; const b = box(.008, .014, .007, P.rose, x, 0, z); b.rotation.y = -a + Math.PI / 2; if (i % 2) arch(x * .92, 0, z * .92, .0056, .01, .0012, '#fdfbff', -a + Math.PI / 2); }
+      for (const s of [-1, 1]) { cyl(.003, .003, .05, P.rose, s * R, 0, 0, 10); cone(.0036, .012, P.slate, s * R, .05, 0, 10); crystal(s * R, .066, 0, .0011, '#ffe7a8'); }
+      const can = add(new THREE.TorusGeometry(R * .78, .0028, 6, 40, Math.PI), '#8fd0e6', 0, .0012, 0, {roughness: .1}); can.rotation.x = Math.PI / 2; can.rotation.z = Math.PI;
+      for (let i = 1; i < 4; i++) { const a = Math.PI + i / 4 * Math.PI; const br = add(new THREE.TorusGeometry(.004, .0011, 6, 12, Math.PI), '#fdfbff', Math.cos(a) * R * .78, .001, Math.sin(a) * R * .78); br.rotation.y = -a; }
+      cyl(.006, .007, .002, P.stone, 0, 0, -.006, 20); cyl(.0004, .0008, .01, '#cfeaff', 0, .002, -.006, 6, glowO('#dff4ff'));
+      break;
+    }
+    case 'torreoro': {
+      cyl(.012, .012, .03, '#f0c27a', 0, 0, 0, 12); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; box(.003, .004, .003, '#f0c27a', Math.cos(a) * .011, .03, Math.sin(a) * .011); add(new THREE.BoxGeometry(.0024, .006, .0004), P.lilac, Math.cos(a) * .0122, .016, Math.sin(a) * .0122, glowO('#bfa8ff')).rotation.y = -a + Math.PI / 2; }
+      cyl(.0075, .0075, .016, '#f3cf8f', 0, .034, 0, 12); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; box(.002, .003, .002, '#f3cf8f', Math.cos(a) * .007, .05, Math.sin(a) * .007); }
+      cyl(.004, .004, .008, '#f6dda8', 0, .053, 0, 12); dome(.0042, gold, 0, .061, 0, goldO); crystal(0, .069, 0, .0014, '#ffe7a8'); ivy(.012, 0, .004, .0024);
+      break;
+    }
+    case 'stpeters': {
+      box(.06, .026, .016, P.stone, 0, 0, .02);
+      for (let i = 0; i < 8; i++) { const x = -.021 + i * .006; cyl(.0012, .0014, .022, '#fffaf0', x, .002, .0285, 10); }
+      for (let i = 0; i < 13; i++) sph(.0014, '#fffaf0', -.027 + i * .0045, .0285, .0275);
+      cyl(.016, .017, .02, P.stone, 0, 0, -.008, 32); ring(16, .0168, (x, z, a) => { cyl(.0008, .0008, .012, '#fffaf0', x, .022, z - .008, 6); }, 0);
+      cyl(.0155, .016, .014, P.stone, 0, .02, -.008, 32);
+      lathe([[.0158, 0], [.0155, .006], [.014, .012], [.011, .018], [.0065, .022], [0, .024]], '#a8b8d6', 0, .034, -.008, 32, {roughness: .35, metalness: .15});
+      for (let i = 0; i < 16; i++) { const t = add(new THREE.TorusGeometry(.0158, .0003, 4, 20, Math.PI / 2), gold, 0, .034, -.008, goldO); t.rotation.y = i / 16 * Math.PI * 2; t.scale.y = 1.5; }
+      cyl(.003, .003, .008, P.stone, 0, .058, -.008, 12); cone(.0032, .006, gold, 0, .066, -.008, 12, goldO); crystal(0, .076, -.008, .0016, '#ffe7a8');
+      ring(2, .03, (x) => { cyl(.002, .002, .03, P.stone, x, 0, .02, 10); dome(.0025, '#a8b8d6', x, .03, .02); });
+      break;
+    }
+    case 'pantheon': {
+      cyl(.02, .02, .024, P.sand, 0, 0, -.006, 40);
+      for (let j = 0; j < 3; j++) torus(.0201, .0004, P.stone, 0, .008 + j * .007, -.006, Math.PI * 2).rotation.x = Math.PI / 2;
+      lathe([[.0205, 0], [.019, .006], [.015, .012], [.0085, .017], [.004, .0185], [.004, .019]], '#e2d4b6', 0, .024, -.006, 40);
+      for (let j = 0; j < 4; j++) torus(.0185 - j * .0035, .0004, P.stone, 0, .027 + j * .0035, -.006, Math.PI * 2).rotation.x = Math.PI / 2;
+      halo(THREE, g, 0, .045, -.006, .02, '#fff3d0', .6); cyl(.004, .004, .0008, '#fff1c4', 0, .043, -.006, 16, glowO('#ffe7a8'));
+      box(.032, .026, .014, P.stone, 0, 0, .019);
+      for (let i = 0; i < 8; i++) cyl(.0012, .0014, .02, '#fffaf0', -.0133 + i * .0038, .002, .0255, 10);
+      ped(.034, .01, .014, P.stone, 0, .0272, .019);
+      box(.034, .0012, .015, gold, 0, .026, .019, goldO); cyl(.003, .004, .002, '#8fd0e6', 0, 0, .04, 16); ivy(.015, 0, .026, .002);
+      break;
+    }
+    case 'fernsehturm': {
+      lathe([[.006, 0], [.0045, .02], [.0036, .06], [.0034, .08]], '#f4f6fa', 0, 0, 0, 20);
+      for (let j = 0; j < 6; j++) torus(.0045 - j * .0002, .0003, P.lilac, 0, .012 + j * .011, 0, Math.PI * 2, glowO('#bfa8ff')).rotation.x = Math.PI / 2;
+      const ball = add(new THREE.SphereGeometry(.011, 32, 20), '#c9d6ee', 0, .09, 0, {metalness: .6, roughness: .15});
+      for (let j = 0; j < 4; j++) { const t = torus(.011 * Math.cos((j - 1.5) * .3), .0003, gold, 0, .09 + Math.sin((j - 1.5) * .3) * .011, 0, Math.PI * 2, goldO); t.rotation.x = Math.PI / 2; }
+      ring(18, .0108, (x, z, a) => { const w = add(new THREE.BoxGeometry(.0015, .002, .0004), '#fff1c4', x, .09, z, glowO('#ffe7a8')); w.rotation.y = -a + Math.PI / 2; });
+      halo(THREE, g, 0, .09, 0, .035, '#efe3ff', .35);
+      cyl(.0022, .0028, .01, '#f4f6fa', 0, .1, 0, 12); cyl(.0006, .0016, .03, '#f4f6fa', 0, .11, 0, 8); for (let j = 0; j < 4; j++) cyl(.0018, .0018, .0012, j % 2 ? P.rose : '#fffaf0', 0, .113 + j * .006, 0, 8); crystal(0, .145, 0, .0016, '#ffe7a8');
+      ring(3, .008, (x, z) => { const l = add(new THREE.CylinderGeometry(.0008, .0016, .02, 6), '#f4f6fa', x, .009, z); l.lookAt(0, .02, 0); l.rotateX(Math.PI / 2); });
+      break;
+    }
+    case 'reichstag': {
+      box(.06, .022, .036, P.stone, 0, 0, 0);
+      for (const [x, z] of [[-.028, -.016], [.028, -.016], [-.028, .016], [.028, .016]]) { box(.01, .03, .01, P.stone, x, 0, z); box(.011, .0012, .011, gold, x, .03, z, goldO); flag(x, .031, z, P.rose); }
+      for (let i = 0; i < 6; i++) cyl(.0013, .0015, .018, '#fffaf0', -.0125 + i * .005, .002, .0185, 10);
+      ped(.032, .009, .008, P.stone, 0, .022, .016);
+      for (let i = 0; i < 9; i++) for (const z of [-.0182, .0182]) add(new THREE.BoxGeometry(.003, .005, .0004), P.lilac, -.024 + i * .006, .01, z, glowO('#bfa8ff'));
+      const dm = add(new THREE.SphereGeometry(.013, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), '#cfe6f2', 0, .022, 0, {metalness: .3, roughness: .05, transparent: true, opacity: .55}); void dm;
+      for (let i = 0; i < 16; i++) { const t = add(new THREE.TorusGeometry(.013, .00035, 4, 20, Math.PI / 2), gold, 0, .022, 0, goldO); t.rotation.y = i / 16 * Math.PI * 2; }
+      for (let j = 1; j < 5; j++) torus(.013 * Math.cos(j * .3), .0003, gold, 0, .022 + .013 * Math.sin(j * .3), 0, Math.PI * 2, goldO).rotation.x = Math.PI / 2;
+      const cone2 = add(new THREE.ConeGeometry(.005, .012, 16, 1, true), '#fff3d0', 0, .028, 0, glowO('#ffe7a8')); cone2.rotation.x = Math.PI; halo(THREE, g, 0, .03, 0, .02, '#fff3d0', .45);
+      break;
+    }
+    case 'canal': {
+      add(new THREE.BoxGeometry(.1, .0016, .016), '#8fd0e6', 0, .0008, 0, {roughness: .15});
+      const cols = ['#f6ece0', '#ede0ea', '#e6eef6', '#f3e2cc', '#e8f0e4', '#f1e2d4'];
+      for (const z of [-.014, .014]) for (let i = 0; i < 10; i++) {
+        const x = -.045 + i * .01, h = .03 + ((i * 7 + (z > 0 ? 3 : 0)) % 5) * .005, c = cols[(i + (z > 0 ? 2 : 0)) % 6];
+        box(.0092, h, .01, c, x, 0, z);
+        for (let f = 0; f < Math.floor(h / .0055); f++) for (const dx of [-.002, .002]) add(new THREE.BoxGeometry(.0024, .0034, .0004), P.lilac, x + dx, .004 + f * .0055, z - Math.sign(z) * .0052, glowO('#bfa8ff'));
+        const gb = new THREE.Shape(); gb.moveTo(-.0046, 0); gb.lineTo(-.0046, .003); gb.lineTo(-.0024, .003); gb.lineTo(-.0024, .006); gb.lineTo(0, .009); gb.lineTo(.0024, .006); gb.lineTo(.0024, .003); gb.lineTo(.0046, .003); gb.lineTo(.0046, 0);
+        const ge = add(new THREE.ExtrudeGeometry(gb, {depth: .01, bevelEnabled: false}), c, x, h, z - .005); void ge;
+        box(.0012, .0012, .0012, gold, x, h + .009, z, goldO);
+      }
+      for (const x of [-.02, .02]) { const b = add(new THREE.TorusGeometry(.006, .0016, 6, 16, Math.PI), P.stone, x, .0008, 0); b.rotation.y = Math.PI / 2; for (const z of [-.006, .006]) lantern(x, z, .008); }
+      const boat = add(new THREE.CapsuleGeometry(.0018, .01, 4, 8), '#b48d69', .008, .0018, .002); boat.rotation.z = Math.PI / 2; boat.scale.set(1, .5, 1);
+      for (let i = 0; i < 8; i++) sph(.0011, i % 2 ? P.bloom : P.bloom2, -.04 + i * .011, .004, -.0085);
+      break;
+    }
+    case 'rijks': {
+      box(.06, .024, .022, '#e8b5a0', 0, 0, 0);
+      for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++) { add(new THREE.BoxGeometry(.003, .006, .0004), P.lilac, -.027 + i * .006, .006 + j * .01, .0112, glowO('#bfa8ff')); }
+      for (const x of [-.016, .016]) { box(.012, .044, .012, '#e8b5a0', x, 0, .004); lathe([[.0085, 0], [.007, .006], [.004, .014], [.0012, .02], [0, .021]], P.slate, x, .044, .004, 8); crystal(x, .069, .004, .0012); for (let j = 0; j < 3; j++) add(new THREE.BoxGeometry(.0032, .006, .0004), P.lilac, x, .026 + j * .0055, .0102, glowO('#bfa8ff')); }
+      const ro = add(new THREE.CylinderGeometry(.011, .011, .06, 3), '#a7b6d6', 0, .03, -.001); ro.rotation.z = Math.PI / 2; ro.scale.set(1, 1, .5);
+      for (let i = 0; i < 3; i++) arch(-.006 + i * .006, 0, .0112, .005, .009, .002, P.stone);
+      for (const x of [-.03, -.02, .02, .03]) ivy(x, 0, .013, .0018, 3);
+      break;
+    }
+    case 'cristorei': {
+      box(.02, .006, .016, P.stone, 0, 0, 0);
+      for (const x of [-.0055, .0055]) { box(.006, .052, .008, P.stone, x, .006, 0); for (let j = 0; j < 5; j++) add(new THREE.BoxGeometry(.003, .006, .0004), P.lilac, x, .012 + j * .009, .0042, glowO('#bfa8ff')); }
+      arch(0, .006, 0, .005, .04, .008, P.warm);
+      box(.018, .004, .01, P.stone, 0, .058, 0); box(.019, .0012, .011, gold, 0, .062, 0, goldO);
+      lathe([[.003, 0], [.0028, .01], [.0022, .018], [.0016, .022], [0, .0225]], '#fffaf0', 0, .0632, 0, 16);
+      box(.02, .0024, .0024, '#fffaf0', 0, .081, 0); sph(.0019, '#fffaf0', 0, .088, 0); halo(THREE, g, 0, .086, 0, .03, '#fff3d0', .5); crystal(0, .094, 0, .0012, '#ffe7a8');
+      break;
+    }
+    case 'elevador': {
+      box(.012, .05, .012, '#b7b0d0', 0, 0, 0);
+      for (let j = 0; j < 7; j++) { box(.0125, .001, .0125, gold, 0, .004 + j * .0068, 0, goldO); for (const s of [-1, 1]) { const t = add(new THREE.TorusGeometry(.0024, .0004, 6, 14, Math.PI), '#fdfbff', s * .0034, .0068 + j * .0068, .0062); void t; add(new THREE.BoxGeometry(.0034, .0036, .0004), P.lilac, s * .0034, .0062 + j * .0068, .0061, glowO('#bfa8ff')); } }
+      box(.014, .006, .014, '#b7b0d0', 0, .05, 0); for (const [x, z] of [[-.006, -.006], [.006, -.006], [-.006, .006], [.006, .006]]) { cyl(.0008, .0008, .008, gold, x, .056, z, 6, goldO); sph(.0012, '#fff1c4', x, .065, z, glowO('#ffd98a')); }
+      box(.03, .0016, .004, '#b7b0d0', -.021, .046, 0); crystal(0, .064, 0, .0014, '#ffe7a8');
+      break;
+    }
+    case 'galata': {
+      cyl(.011, .012, .056, P.stone, 0, 0, 0, 24);
+      for (let j = 0; j < 4; j++) ring(10, .0115, (x, z, a) => { const w = add(new THREE.BoxGeometry(.0018, .004, .0004), P.lilac, x, .012 + j * .011, z, glowO('#bfa8ff')); w.rotation.y = -a + Math.PI / 2; });
+      cyl(.0128, .0128, .002, gold, 0, .052, 0, 24, goldO); ring(16, .0122, (x, z, a) => arch(x, .054, z, .0035, .008, .001, '#fdfbff', -a + Math.PI / 2));
+      cyl(.0118, .0118, .008, '#fdfbff', 0, .054, 0, 24, {transparent: true, opacity: .3});
+      lathe([[.0128, 0], [.011, .006], [.007, .014], [.003, .021], [0, .024]], P.slate, 0, .062, 0, 24);
+      cyl(.0004, .0004, .006, gold, 0, .086, 0, 6, goldO); crystal(0, .095, 0, .0016, '#ffe7a8'); ivy(.011, 0, .004, .0024, 6);
+      break;
+    }
+    case 'bluemosque': {
+      box(.05, .014, .04, '#f2d6c4', 0, 0, 0);
+      dome(.014, '#9fb3e6', 0, .014, 0, {roughness: .35}); for (let i = 0; i < 8; i++) { const t = add(new THREE.TorusGeometry(.0141, .0003, 4, 20, Math.PI), gold, 0, .014, 0, goldO); t.rotation.y = i / 8 * Math.PI; }
+      ring(4, .016, (x, z) => dome(.007, '#9fb3e6', x, .014, z)); ring(4, .022, (x, z) => dome(.0045, '#9fb3e6', x, .014, z), Math.PI / 4);
+      crystal(0, .033, 0, .0016, '#ffe7a8');
+      for (const [x, z] of [[.03, .026], [-.03, .026], [.03, -.026], [-.03, -.026], [.038, 0], [-.038, 0]]) { cyl(.0018, .0022, .056, '#fbf4ec', x, 0, z, 12); for (const y of [.024, .038, .048]) torus(.0028, .0005, gold, x, y, z, Math.PI * 2, goldO).rotation.x = Math.PI / 2; cone(.0022, .014, P.slate, x, .056, z, 12); crystal(x, .073, z, .0008); }
+      break;
+    }
+    case 'skytree': {
+      lathe([[.014, 0], [.009, .03], [.0055, .08], [.004, .12], [.003, .15]], '#eef2fa', 0, 0, 0, 3, {transparent: true, opacity: .25});
+      for (let j = 0; j < 20; j++) { const t = j / 20, r = .014 * Math.pow(1 - t, 1.2) + .003; ring(3, r, (x, z) => { const a = new THREE.Vector3(x, t * .15, z); const tt = (j + 1) / 20, rr = .014 * Math.pow(1 - tt, 1.2) + .003; const b = new THREE.Vector3(x * rr / r, tt * .15, z * rr / r); const m = add(new THREE.CylinderGeometry(.0006, .0007, a.distanceTo(b), 6), '#eef2fa', (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); m.lookAt(b); m.rotateX(Math.PI / 2); }, j * .3); torus(r, .00035, j % 3 ? '#cfd8ee' : P.sky, 0, t * .15, 0, Math.PI * 2, j % 3 ? undefined : glowO('#cfe8ff')).rotation.x = Math.PI / 2; }
+      for (const [y, r] of [[.09, .0085], [.122, .0065]]) { cyl(r, r * .85, .007, '#fdfbff', 0, y, 0, 24); torus(r, .0006, P.lilac, 0, y + .0035, 0, Math.PI * 2, glowO('#bfa8ff')).rotation.x = Math.PI / 2; }
+      cyl(.0008, .0016, .03, '#eef2fa', 0, .15, 0, 8); crystal(0, .186, 0, .002, '#ffe7a8');
+      break;
+    }
+    case 'pagoda': {
+      box(.02, .004, .02, P.stone, 0, 0, 0);
+      let y = .004;
+      for (let f = 0; f < 5; f++) {
+        const w = .015 - f * .0018;
+        box(w, .008, w, '#f3a7a0', 0, y, 0); for (const s of [-1, 1]) { add(new THREE.BoxGeometry(w * .5, .004, .0004), '#fff1c4', 0, y + .004, s * (w / 2 + .0002), glowO('#ffe7a8')); }
+        const rf = add(new THREE.CylinderGeometry(w * .35, w * .95, .004, 4, 1), '#6f6892', 0, y + .01, 0); rf.rotation.y = Math.PI / 4;
+        ring(4, w * .66, (x, z) => { const c = add(new THREE.ConeGeometry(.0008, .003, 6), gold, x, y + .009, z, goldO); c.rotation.z = Math.PI; halo(THREE, g, x, y + .007, z, .006, '#ffcf6a', .5); }, Math.PI / 4);
+        y += .012;
+      }
+      cyl(.0005, .0008, .02, gold, 0, y, 0, 8, goldO); for (let j = 0; j < 7; j++) torus(.0016, .0003, gold, 0, y + .002 + j * .0022, 0, Math.PI * 2, goldO).rotation.x = Math.PI / 2; crystal(0, y + .024, 0, .0013, '#ffe7a8');
+      for (const x of [-.014, .014]) { cyl(.0012, .0014, .016, '#e8533e', x, 0, .018, 8); } box(.034, .002, .003, '#2b2546', 0, .016, .018); box(.03, .0014, .0024, '#e8533e', 0, .013, .018);
+      ivy(-.012, 0, -.012, .0022); ivy(.012, 0, -.012, .0022);
+      break;
+    }
   }
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   g.scale.setScalar(.8);
   return g;
+}
+
+// Para los monumentos sencillos: jardín élfico con faroles y luz alrededor de la base.
+const NO_BASE = new Set(['goldengate', 'brooklyn', 'ponte25', 'bosphorus', 'fuji', 'tablemt', 'pyramids', 'canal', 'wall', 'teotihuacan', 'machu', 'marina', 'opera']);
+export function elvenBase(k, g, THREE) {
+  if (NO_BASE.has(k)) return g;
+  const box = new THREE.Box3().setFromObject(g), size = new THREE.Vector3(); box.getSize(size);
+  const root = new THREE.Group(); root.add(g);
+  halo(THREE, root, 0, size.y * .98, 0, Math.max(.02, Math.max(size.x, size.z) * .35), '#efe3ff', .35);
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return root;
 }
