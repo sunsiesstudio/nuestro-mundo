@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042235';
-import {createFog} from './fog.js?v=202612042235';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042235';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042235';
+import {LAND} from './land.js?v=202612042242';
+import {createFog} from './fog.js?v=202612042242';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042242';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042242';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042235';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042235';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042235';
+import {initMusic} from './music.js?v=202612042242';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042242';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042242';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -858,7 +858,7 @@ $('#adjSave').onclick=async()=>{if(!adj)return;if(adj.inEdit){editCrop={...adj.c
   const b=$('#adjSave');b.disabled=true;try{await savePlace(p)}catch(e){toast(saveErr(e),'err',0)}b.disabled=false;adj=null;syncMarks();openView(p)};
 $('#vAdjust').onclick=()=>{if(viewing)openAdjust(viewing)};
 // Ajustar la foto se hace desde Editar
-$('#eAdjust').onclick=()=>{const e=editing;if(!e)return;const src=pending?pending.toDataURL('image/jpeg',.85):'';openAdjust(pending?{...e,photoUrl:'',photoId:'',photoData:src,crop:editCrop||undefined}:{...e,crop:editCrop||e.crop},true)};
+$('#eAdjust').onclick=()=>{const e=editing;if(!e)return;const src=pending?pending.toDataURL('image/jpeg',.85):'';const same={id:e.id||e.tmpId,frame:editFrame||e.frame,name:$('#eName').value.trim()||e.name||''};openAdjust(pending?{...e,...same,photoUrl:'',photoId:'',photoData:src,crop:editCrop||undefined}:{...e,...same,crop:editCrop||e.crop},true)};
 $('#vReroll').onclick=async()=>{const p=viewing;if(!p||!canWrite)return;p.frame=Math.random().toString(36).slice(2,8);
   const f=await frameFor(p);if(viewing===p)$('#vFrame').src=f.png;const pl=places.find(x=>x.id===p.id);if(pl)pl.frame=p.frame;syncMarks();
   try{await savePlace(p)}catch(e){toast(saveErr(e),'err',0)}};
