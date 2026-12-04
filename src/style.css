@@ -290,3 +290,52 @@ body.gifting .top,body.gifting .dock,body.gifting .vinyl-wrap,body.gifting .gift
 .login-links{justify-content:center;gap:4px 18px;margin-top:8px}
 .login-links button{min-height:40px;font-size:14px;font-weight:700;text-decoration:none;color:var(--soft)}
 #lSwitch{color:var(--ink);text-decoration:underline}
+/* regalo a pantalla completa con cabecera fija */
+.sheet.full{top:0;bottom:0;left:0;right:0;width:100%;max-width:none;max-height:none;border-radius:0;transform:translateY(100%);padding:0 0 calc(env(safe-area-inset-bottom) + 24px)}
+.sheet.full.show{transform:none}
+.sheet.full>*:not(.head){max-width:520px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
+.sheet.full>.envform{margin-left:24px;margin-right:24px}
+@media(min-width:568px){.sheet.full>.envform{margin-left:auto;margin-right:auto;max-width:472px}}
+.head.sticky{position:sticky;top:0;z-index:3;background:var(--paper);margin:0 0 6px;padding:calc(env(safe-area-inset-top) + 16px) max(24px,calc(50% - 236px)) 10px}
+@media(min-width:860px){.sheet.full{left:0;right:0;top:0;bottom:0;width:100%;transform:translateY(100%)}.sheet.full.show{transform:none}}
+#giftSheet .papers,#giftSheet .preview,#giftSheet .sub,#giftSheet #gResult,#giftSheet .actions,#giftSheet .status{box-sizing:border-box}
+.send{margin-top:8px}
+/* lazo nuevo */
+.g-bow{position:absolute;left:50%;top:-46%;width:78%;transform:translateX(-50%);height:auto}
+.g-bow svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 4px rgba(40,20,90,.25))}
+/* regalo dentro de recuerdos */
+.giftcta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;margin:0 0 18px;border-radius:20px;background:linear-gradient(135deg,#f5eefc,#fbf1e2);color:var(--ink);border:1.5px solid var(--line)}
+.giftcta svg{flex:none;color:#7a64b4}
+.giftcta b{display:block;font-size:16px}
+.giftcta small{display:block;color:var(--soft);font-size:14px}
+/* avatar de cuenta */
+.giftbtn.avatar{padding:0}
+#acctAv{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f3d88f,#e2b95c);color:#3a2a10;font-weight:800;font-size:17px;overflow:hidden}
+#acctAv img{width:100%;height:100%;object-fit:cover}
+/* sobre más arriba y botón más cerca */
+.env{margin-top:120px}
+.gift-ov.see .env{transform:translateY(2vh) scale(.92)}
+.gift-ov.see .gift-go{transform:none}
+.gift-stage{gap:12px}
+
+/* guardado */
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30;
+  background:#2b2546;color:#fffaf0;font:500 14px/1.35 system-ui,sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(20,10,60,.3);max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast[data-kind=ok]::before{content:"✓ ";color:#b8e6c4}
+.toast[data-kind=busy]{background:#4a3f78}
+.toast[data-kind=err]{background:#8a3550;border-radius:18px}
+/* cuenta */
+.acctBtns{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.acctBtns .danger{background:none;border:0;color:#a8465f;font-weight:600;padding:10px;cursor:pointer}
+.delBox{margin-top:14px;padding:16px;border-radius:18px;background:#fbeef2;color:#5a2a3a}
+.delBox p{margin:0 0 12px;line-height:1.45}
+.danger.solid{background:#a8465f;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:600}
+.legal{margin:18px 0 0;font-size:13px;text-align:center;opacity:.75}
+.legal a{color:inherit}
+/* teclado del móvil: la hoja se queda encima del teclado */
+.sheet{bottom:var(--kb,0px);max-height:calc(var(--vvh,100dvh) * .92)}
+.sheet.full{bottom:var(--kb,0px)}
+@media(min-width:860px){.sheet{bottom:24px;max-height:none}}
+.actions .danger.solid{margin:0}
+.sheet input,.sheet textarea,.login input{font-size:16px}

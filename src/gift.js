@@ -29,7 +29,15 @@ export function giftBox(paper, parent) {
   const body = el('div', 'g-body', box);
   for (const side of ['l', 'r']) { const h = el('div', 'g-half ' + side, body); h.setAttribute('style', paperStyle(paper)); el('i', 'g-rib-v', h); el('i', 'g-rib-h', h); }
   const lid = el('div', 'g-lid', box); lid.setAttribute('style', paperStyle(paper)); el('i', 'g-rib-v', lid);
-  const bow = el('div', 'g-bow', lid); el('i', 'l', bow); el('i', 'r', bow); el('i', 'k', bow);
+  const bow = el('div', 'g-bow', lid);
+  // Lazo: dos lazadas con pliegue, dos colas y nudo, todo con el color de la cinta
+  bow.innerHTML = `<svg viewBox="0 0 120 64" aria-hidden="true">
+    <path d="M58 40 L40 62 L33 54 L50 38Z" fill="${paper.ribbon}"/><path d="M62 40 L80 62 L87 54 L70 38Z" fill="${paper.ribbon}"/>
+    <path d="M60 36 C46 14 20 4 12 16 C5 27 22 44 60 38Z" fill="${paper.bow}" stroke="${paper.ribbon}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 36 C74 14 100 4 108 16 C115 27 98 44 60 38Z" fill="${paper.bow}" stroke="${paper.ribbon}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M56 34 C44 24 30 18 22 20" fill="none" stroke="${paper.ribbon}" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    <path d="M64 34 C76 24 90 18 98 20" fill="none" stroke="${paper.ribbon}" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    <ellipse cx="60" cy="37" rx="9" ry="8" fill="${paper.ribbon}"/><ellipse cx="58" cy="35" rx="3" ry="2" fill="#fff" opacity=".35"/></svg>`;
   return box;
 }
 

@@ -38,6 +38,7 @@
       <button class="primary wide" id="lGo" type="submit">Entrar</button>
     </form>
     <div class="login-links"><button id="lSwitch">Crear una cuenta nueva</button><button id="lForgot">¿Olvidaste la contraseña?</button></div>
+    <p class="legal">Al entrar aceptas la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad y cookies</a>.</p>
   </div>
 </div>
 
@@ -48,8 +49,8 @@
   <div class="bar">
     <button class="add" id="addBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Añadir lugar</button>
     <button class="mem" id="listBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="m5 16 4-4 3 3 3-4 4 5"/></svg><span class="memtx">Recuerdos</span> <b id="count">0</b></button>
-    <button class="giftbtn" id="giftBtn" aria-label="Regalar este mundo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7C10 3 6 4 7.5 6.5 8.3 7.6 12 7 12 7zm0 0c2-4 6-3 4.5-.5C15.7 7.6 12 7 12 7z"/></svg></button>
-    <button class="giftbtn" id="acct" aria-label="Cuenta" title="Cuenta" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+    
+    <button class="giftbtn avatar" id="acct" aria-label="Cuenta" title="Cuenta" hidden><span id="acctAv"></span></button>
   </div>
 </nav>
 
@@ -116,6 +117,7 @@
   <div class="grab"></div>
   <div class="head"><h2>Recuerdos</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub" id="lSub"></p>
+  <button class="giftcta" id="giftBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7C10 3 6 4 7.5 6.5 8.3 7.6 12 7 12 7zm0 0c2-4 6-3 4.5-.5C15.7 7.6 12 7 12 7z"/></svg><span><b>Regalar este mundo</b><small>Envuélvelo y mándaselo a alguien</small></span></button>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -129,10 +131,9 @@
   <div class="status" id="mStatus"></div>
 </section>
 
-<section class="sheet" id="giftSheet" aria-label="Regalar este mundo">
-  <div class="grab"></div>
-  <div class="head"><h2>Regalar este mundo</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
-  <p class="sub">Elige un papel bonito y escríbele algo.</p>
+<section class="sheet full" id="giftSheet" aria-label="Regalar este mundo">
+  <div class="head sticky"><h2>Regalar este mundo</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+  <p class="sub">Elige un papel y escríbele algo bonito.</p>
   <div class="papers" id="papers"></div>
   <div class="preview" id="gPreview"></div>
   <div class="envform">
@@ -141,7 +142,7 @@
   </div>
   <div class="status" id="gStatus"></div>
   <div id="gResult"></div>
-  <div class="actions"><button class="ghost" id="gTry">Ver cómo queda</button><button class="primary" id="gMake">Preparar regalo</button></div>
+  <div class="actions" id="gActions"><button class="ghost" id="gTry">Ver cómo queda</button><button class="primary" id="gMake">Preparar regalo</button></div>
 </section>
 
 <section class="sheet" id="acctSheet" aria-label="Cuenta">
@@ -149,7 +150,17 @@
   <div class="head"><h2>Cuenta</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub" id="aWho"></p>
   <div class="opt"><h3>Invitar a tu mundo</h3><p>Crea un enlace para que otra persona entre con su cuenta y pueda añadir lugares y fotos contigo.</p><button class="small soft" id="aInvite">Crear enlace de invitación</button><div id="aResult"></div></div>
-  <button class="danger" id="aOut">Cerrar sesión</button>
+  <div class="acctBtns">
+    <button class="ghost wide" id="aOut">Cerrar sesión</button>
+    <button class="danger" id="aDel">Borrar cuenta</button>
+  </div>
+  <div class="delBox" id="aDelBox" hidden>
+    <p>Se borrarán tu cuenta, tus lugares y tus fotos. Si compartes el mundo con alguien, a esa persona no le quitamos nada: solo sales tú. No se puede deshacer.</p>
+    <label class="field" id="aPassF" hidden><span>Tu contraseña, para confirmar</span><input type="password" id="aPass" autocomplete="current-password"></label>
+    <div class="actions"><button class="ghost" id="aDelNo">Cancelar</button><button class="danger solid" id="aDelYes">Borrar todo</button></div>
+    <p class="status" id="aDelMsg"></p>
+  </div>
+  <p class="legal"><a href="privacidad.html" target="_blank" rel="noopener">Privacidad y cookies</a></p>
 </section>
 
 <section class="sheet" id="nameSheet" aria-label="Nombre del mundo">
@@ -163,5 +174,6 @@
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module" src="src/main.js"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

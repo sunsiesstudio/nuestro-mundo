@@ -17,7 +17,11 @@ async function sdk() {
   if (F) return F;
   const [app, auth, fs] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
   const a = app.initializeApp(FIREBASE_CONFIG);
-  F = {app, auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a)};
+  // Caché local persistente: lo que guardas queda en el navegador al momento y se sube en cuanto hay red.
+  let D;
+  try { D = fs.initializeFirestore(a, {localCache: fs.persistentLocalCache({tabManager: fs.persistentMultipleTabManager()})}); }
+  catch (e) { D = fs.getFirestore(a); }
+  F = {app, auth, fs, A: auth.getAuth(a), D};
   F.A.languageCode = 'es';
   return F;
 }
@@ -34,8 +38,13 @@ const ERR = {
   'auth/popup-closed-by-user': 'Se ha cerrado la ventana de Google antes de terminar.',
   'auth/unauthorized-domain': 'Este dominio no está autorizado en Firebase (Authentication → Settings → Authorized domains).',
   'auth/network-request-failed': 'No hay conexión.',
+  'auth/requires-recent-login': 'Por seguridad, vuelve a entrar y repite el borrado.',
+  'permission-denied': 'Firebase no deja guardar. Revisa que las reglas de Firestore estén publicadas.',
+  'no-world': 'No se ha podido abrir tu mundo. Recarga la página.',
+  'need-password': 'Escribe tu contraseña para confirmar.',
+  'unavailable': 'Sin conexión. Se guardará en cuanto vuelva la red.',
 };
-export const authError = e => ERR[e && e.code] || 'No se ha podido. Vuelve a intentarlo.';
+export const authError = e => ERR[e && e.code] || ('No se ha podido. Vuelve a intentarlo.' + (e && e.code ? ' (' + e.code + ')' : ''));
 
 export async function onUser(cb) { const {auth, A} = await sdk(); return auth.onAuthStateChanged(A, cb); }
 export async function signInGoogle() {
@@ -47,6 +56,42 @@ export async function signInEmail(email, pass) { const {auth, A} = await sdk(); 
 export async function signUpEmail(email, pass, name) { const {auth, A} = await sdk(); const r = await auth.createUserWithEmailAndPassword(A, email, pass); if (name) await auth.updateProfile(r.user, {displayName: name}); return r; }
 export async function resetPassword(email) { const {auth, A} = await sdk(); return auth.sendPasswordResetEmail(A, email); }
 export async function signOut() { const {auth, A} = await sdk(); return auth.signOut(A); }
+
+// Waits until every local write has reached the server.
+export async function flushed() { const {fs, D} = await sdk(); return fs.waitForPendingWrites(D); }
+
+// Borra la cuenta y todo lo suyo. Si el mundo es compartido, solo te quita de él.
+export async function deleteAccount(user, pass) {
+  const {auth, fs, D} = await sdk();
+  const fresh = async () => {
+    const google = user.providerData.some(p => p.providerId === 'google.com');
+    if (google) await auth.reauthenticateWithPopup(user, new auth.GoogleAuthProvider());
+    else { if (!pass) { const e = new Error('pass'); e.code = 'need-password'; throw e; } await auth.reauthenticateWithCredential(user, auth.EmailAuthProvider.credential(user.email, pass)); }
+  };
+  if (pass || Date.now() - Date.parse(user.metadata.lastSignInTime || 0) > 4 * 60 * 1000) await fresh();
+  const uref = fs.doc(D, 'users', user.uid);
+  const us = await fs.getDoc(uref).catch(() => null);
+  const wid = us && us.exists() && us.data().worldId;
+  if (wid) {
+    const wref = fs.doc(D, 'worlds', wid);
+    const w = await fs.getDoc(wref).catch(() => null);
+    const members = (w && w.exists() && w.data().members) || [];
+    if (members.length <= 1) {
+      for (const sub of ['places', 'photos', 'gifts']) {
+        const s = await fs.getDocs(fs.collection(D, 'worlds', wid, sub));
+        for (const d of s.docs) await fs.deleteDoc(d.ref);
+      }
+      await fs.deleteDoc(wref);
+    } else {
+      const left = members.filter(m => m !== user.uid);
+      await fs.updateDoc(wref, {members: left, ...(w.data().owner === user.uid ? {owner: left[0]} : {})});
+    }
+  }
+  await fs.deleteDoc(uref).catch(() => {});
+  try { await auth.deleteUser(user); }
+  catch (e) { if (e.code === 'auth/requires-recent-login') { await fresh(); await auth.deleteUser(user); } else throw e; }
+  try { await fs.terminate(D); await fs.clearIndexedDbPersistence(D); } catch (e) {}
+}
 
 function rid(n = 20) { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(n)); for (const x of r) s += c[x % c.length]; return s; }
 
