@@ -557,7 +557,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
     const p=best&&places.find(x=>x.id===best);if(p)enterClose(p);return}
   const g=ray.intersectObjects(globeHits,false)[0];if(!g)return;const {lat,lon}=v2ll(g.point);setPlacing(false);
   const d={lat,lon,name:'',cc:'',reg:''};openEdit(d,true);
-  nearest(lat,lon).then(n=>{if(n&&editing===d&&!$('#eName').value){$('#eName').value=esName(n.name);d.cc=n.cc;d.reg=n.reg;$('#eSub').textContent=country(n.cc)||''}})});
+  nearest(lat,lon).then(n=>{if(n&&editing===d&&!$('#eName').value){$('#eName').value=esName(n.name);d.cc=n.cc;d.reg=n.reg;$('#eSub').textContent=placeSub({...n,name:n.name})}})});
 function setPlacing(on){placing=on;$('#placeBanner').classList.toggle('show',on);if(on){controls.autoRotate=false;closeSheets()}}
 $('#cancelPlace').onclick=()=>setPlacing(false);
 $('#coordToggle').onclick=()=>{const f=$('#coordForm');f.hidden=!f.hidden;if(!f.hidden)setTimeout(()=>$('#coordIn').focus(),50)};
@@ -569,7 +569,7 @@ function parseCoords(t){t=String(t||'').trim().replace(/[()]/g,'');
 $('#coordForm').onsubmit=async e=>{e.preventDefault();const c=parseCoords($('#coordIn').value);
   if(!c||!isFinite(c.lat)||!isFinite(c.lon)||Math.abs(c.lat)>90||Math.abs(c.lon)>180){$('#coordMsg').textContent='No entiendo esas coordenadas. Prueba así: 41.3874, 2.1686';return}
   $('#coordMsg').textContent='';const d={lat:c.lat,lon:c.lon,name:'',cc:'',reg:''};flyTo(c.lat,c.lon);openEdit(d,true);
-  nearest(c.lat,c.lon).then(n=>{if(n&&editing===d&&!$('#eName').value){$('#eName').value=esName(n.name);d.cc=n.cc;d.reg=n.reg;$('#eSub').textContent=country(n.cc)||''}})};
+  nearest(c.lat,c.lon).then(n=>{if(n&&editing===d&&!$('#eName').value){$('#eName').value=esName(n.name);d.cc=n.cc;d.reg=n.reg;$('#eSub').textContent=placeSub({...n,name:n.name})}})};
 
 /* ---------- place index ---------- */
 let IDX=null,idxP=null;const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -607,7 +607,7 @@ let qT=0;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(ru
 async function runSearch(){const v=$('#q').value,ul=$('#results');if(!IDX){try{await loadIndex()}catch(e){return}}
   const res=search(v);ul.replaceChildren();$('#qStatus').textContent=v.trim().length>=2&&!res.length?'No lo encuentro. Prueba otra forma de escribirlo o márcalo en el mapa.':'';
   for(const i of res){const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('span'),tx=document.createElement('span'),bb=document.createElement('b'),sm=document.createElement('small');
-    d.className='dot';d.innerHTML=pinIcon;bb.textContent=esName(IDX.name[i]);sm.textContent=[IDX.regs[IDX.reg[i]],country(IDX.cc[i])].filter(Boolean).join(' · ');tx.append(bb,sm);b.append(d,tx);li.append(b);ul.append(li);
+    d.className='dot';d.innerHTML=pinIcon;bb.textContent=esName(IDX.name[i]);sm.textContent=placeSub({name:IDX.name[i],reg:IDX.regs[IDX.reg[i]],cc:IDX.cc[i]});tx.append(bb,sm);b.append(d,tx);li.append(b);ul.append(li);
     b.onclick=()=>{const lat=IDX.lat[i],lon=IDX.lon[i];const ex=places.find(p=>p.name===IDX.name[i]&&Math.abs(p.lat-lat)<.05&&Math.abs(p.lon-lon)<.05);flyTo(lat,lon);
       if(ex){selected=ex.id;openView(ex)}else openEdit({lat,lon,name:esName(IDX.name[i]),cc:IDX.cc[i],reg:IDX.regs[IDX.reg[i]]},true)}}}
 
@@ -620,6 +620,12 @@ const idb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{co
 function legacyRead(){try{const a=JSON.parse(localStorage.getItem(LS)||'null');if(Array.isArray(a))return a;return JSON.parse(localStorage.getItem('mundo-lowpoly-v1')||'[]')}catch(e){return[]}}
 async function localRead(){try{const a=await idb.get('places');if(Array.isArray(a))return a}catch(e){}return legacyRead()}
 function localWrite(){idb.set('places',places).catch(()=>{try{localStorage.setItem(LS,JSON.stringify(places))}catch(e){$('#eStatus').textContent='Este navegador no tiene espacio para más fotos.'}})}
+// Regiones en castellano para el subtítulo ("Cataluña, España")
+const REG_ES={'Andalusia':'Andalucía','Aragon':'Aragón','Balearic Islands':'Islas Baleares','Basque Country':'País Vasco','Canary Islands':'Canarias','Castille and León':'Castilla y León','Castille-La Mancha':'Castilla-La Mancha','Catalonia':'Cataluña','Navarre':'Navarra','Valencia':'Comunidad Valenciana','Madrid':'Comunidad de Madrid','Murcia':'Región de Murcia',
+  'England':'Inglaterra','Scotland':'Escocia','Wales':'Gales','Northern Ireland':'Irlanda del Norte','Brittany':'Bretaña','Normandy':'Normandía','Corsica':'Córcega','New Aquitaine':'Nueva Aquitania','Île-de-France':'Isla de Francia','Provence-Alpes-Côte d\'Azur':'Provenza-Alpes-Costa Azul',
+  'Bavaria':'Baviera','Saxony':'Sajonia','Lower Saxony':'Baja Sajonia','Saxony-Anhalt':'Sajonia-Anhalt','Thuringia':'Turingia','Hesse':'Hesse','North Rhine-Westphalia':'Renania del Norte-Westfalia','Rheinland-Pfalz':'Renania-Palatinado','State of Berlin':'Berlín','Baden-Wurttemberg':'Baden-Wurtemberg',
+  'Lombardy':'Lombardía','Tuscany':'Toscana','Piedmont':'Piamonte','Sicily':'Sicilia','Sardinia':'Cerdeña','Apulia':'Apulia','The Marches':'Marcas','Aosta Valley':'Valle de Aosta','Lazio':'Lacio','Campania':'Campania','Lisbon':'Lisboa','Azores':'Azores'};
+function placeSub(p){const name=norm(esName(p.name||'')),r=p.reg?(REG_ES[p.reg]||p.reg):'';const parts=[];if(r&&norm(r)!==name&&!/^\d+$/.test(r))parts.push(r);const c=country(p.cc);if(c&&norm(c)!==name)parts.push(c);return parts.join(', ')}
 const clean=p=>{const o={kind:'place',name:String(p.name||'').slice(0,120),lat:+p.lat,lon:+p.lon,cc:String(p.cc||''),reg:String(p.reg||''),date:String(p.date||''),note:String(p.note||'').slice(0,4000),created:+p.created||Date.now()};
   if(p.by)o.by=String(p.by);if(p.photoId)o.photoId=String(p.photoId);else if(p.photoData)o.photoData=p.photoData;if(p.byName)o.byName=String(p.byName).slice(0,60);if(p.frame)o.frame=String(p.frame).slice(0,12);if(p.mon)o.mon=String(p.mon).slice(0,20);if(p.crop&&typeof p.crop==='object')o.crop={x:+(+p.crop.x||0).toFixed(4),y:+(+p.crop.y||0).toFixed(4),z:+(+p.crop.z||1).toFixed(3)};return o};
 const setSync=t=>{const s=$('#sync');s.textContent=t;s.hidden=!t};
@@ -703,7 +709,7 @@ const camIcon='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" strok
 function setPick(src){const b=$('#pick');b.classList.toggle('has',!!src);b.innerHTML=src?'':camIcon+'Añadir la foto del recuerdo';
   if(src){const im=document.createElement('img');im.src=src;im.alt='';const c=document.createElement('span');c.className='chg';c.textContent='Cambiar foto';b.append(im,c)}}
 function openEdit(p,isNew){editing=p;pending=null;
-  $('#eTitle').textContent=isNew?'Nuevo lugar':'Editar lugar';$('#eSub').textContent=country(p.cc)||(isNew?'Ponle nombre a este rincón':'');
+  $('#eTitle').textContent=isNew?'Nuevo lugar':'Editar lugar';$('#eSub').textContent=placeSub(p)||(isNew?'Ponle nombre a este rincón':'');
   $('#eName').value=p.name||'';$('#eDate').value=p.date||'';$('#eNote').value=p.note||'';$('#eStatus').textContent='';
   $('#eSave').disabled=false;$('#eSave').textContent='Guardar';setPick(isNew?'':photoSrc(p));openSheet('#editSheet')}
 $('#pick').onclick=()=>$('#file').click();
@@ -726,7 +732,7 @@ $('#eSave').onclick=async()=>{const p=editing;if(!p)return;const name=$('#eName'
 function compress(c,max,limit){let q=.82,m=max,url='';for(let i=0;i<8;i++){const s=Math.min(1,m/Math.max(c.width,c.height));const n=document.createElement('canvas');n.width=Math.round(c.width*s);n.height=Math.round(c.height*s);n.getContext('2d').drawImage(c,0,0,n.width,n.height);url=n.toDataURL('image/jpeg',q);if(url.length<limit)break;q=Math.max(.5,q-.08);m=Math.round(m*.85)}return url}
 const myName=()=>cloudUser?(cloudUser.displayName||(cloudUser.email||'').split('@')[0]):'';
 function fmtDate(d){if(!d)return'';const [y,m,dd]=d.split('-').map(Number);try{return new Date(y,m-1,dd).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
-async function openView(p){viewing=p;$('#vName').textContent=esName(p.name);$('#vHeadName').textContent=esName(p.name);$('#viewSheet').scrollTop=0;$('#vSub').textContent=country(p.cc)||'';
+async function openView(p){viewing=p;$('#vName').textContent=esName(p.name);$('#vHeadName').textContent=esName(p.name);$('#viewSheet').scrollTop=0;$('#vSub').textContent=placeSub(p);
   $('#vNote').textContent=p.note||'';const mt=$('#vMeta');mt.replaceChildren();
   const add=t=>{const s=document.createElement('span');s.textContent=t;mt.append(s)};if(p.date)add(fmtDate(p.date));
   $('#vAdjust').hidden=!canWrite||!photoSrc(p);
