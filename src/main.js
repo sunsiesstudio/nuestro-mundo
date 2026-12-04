@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042314';
-import {createFog} from './fog.js?v=202612042314';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042314';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042314';
+import {LAND} from './land.js?v=202612042330';
+import {createFog} from './fog.js?v=202612042330';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042330';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042330';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042314';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042314';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042314';
+import {initMusic} from './music.js?v=202612042330';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042330';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042330';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -510,7 +510,7 @@ async function frameFor(p){const src=photoSrc(p);const k=src+'|'+p.name+'|'+p.id
 /* ---------- marks on the globe ---------- */
 const marks=new Map();let frameHits=[];
 async function syncMarks(){
-  for(const [id,m] of marks)if(!places.find(p=>p.id===id)){scene.remove(m.g);m.tex&&m.tex.dispose();marks.delete(id)}
+  for(const [id,m] of marks)if(!places.find(p=>p.id===id)){scene.remove(m.g);m.tex&&m.tex.dispose();m.badge&&m.badge.remove();marks.delete(id)}
   const order=[...places].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.created||0)-(b.created||0)).map(p=>p.id);
   for(const p of places){let m=marks.get(p.id);const n=ll2v(p.lat,p.lon).normalize();const s=surf(n);const r0=Math.max(s.r,WATER)+.002;
     const lift=.06+(hash(p.id+'h')%100)/100*.01;
@@ -521,14 +521,23 @@ async function syncMarks(){
       const lamp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));lamp.scale.setScalar(.05);lamp.position.copy(ground);
       const spr=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false}));spr.center.set(.5,.02);spr.position.copy(top);spr.scale.set(.16,.16*FH/FW,1);spr.userData.id=p.id;spr.renderOrder=2;
       g.add(line,lamp,spr);scene.add(g);m={g,spr,line,top,ground,n,ph:rr()*6,k:'',off:0};marks.set(p.id,m)}
-    m.ground=ground;m.ord=order.indexOf(p.id);
+    m.ground=ground;m.ord=order.indexOf(p.id);m.cc=p.cc||'';m.rank=cityRank(p);
     frameFor(p).then(f=>{if(m.k===f.k)return;m.k=f.k;const t=new THREE.CanvasTexture(f.c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;m.tex&&m.tex.dispose();m.tex=t;m.spr.material.map=t;m.spr.material.needsUpdate=true})}
   frameHits=[...marks.values()].map(m=>m.spr)}
 
 /* Los marcos no se pisan: si dos se tocan en pantalla, el más reciente sube por encima del más antiguo. */
 const scrUp=new THREE.Vector3(),scrR=new THREE.Vector3(),pv=new THREE.Vector3();
-function layoutMarks(){if(closeMode)return;const H=wrap.clientHeight,W=wrap.clientWidth,tanF=Math.tan(camera.fov*D/2);scrUp.set(0,1,0).applyQuaternion(camera.quaternion);
-  const vis=[...marks.values()].filter(m=>m.spr.visible).sort((a,b)=>a.ord-b.ord);const placed=[];
+// Tamaño de ciudad para elegir qué foto representa al país cuando se ven de lejos
+function cityRank(p){const n=ll2v(p.lat,p.lon).normalize();let r=0;for(const c of CITIES)if(c[2]>r&&ll2v(c[0],c[1]).normalize().distanceTo(n)<.008)r=c[2];if(!r&&SETS.some(S=>ll2v(S.lat,S.lon).normalize().distanceTo(n)<.006))r=1.5;return r}
+function badgeFor(m){if(!m.badge){const b=document.createElement('div');b.className='mbadge';wrap.append(b);m.badge=b}return m.badge}
+function layoutMarks(){if(closeMode){for(const m of marks.values())if(m.badge)m.badge.style.opacity=0;return}const H=wrap.clientHeight,W=wrap.clientWidth,tanF=Math.tan(camera.fov*D/2);scrUp.set(0,1,0).applyQuaternion(camera.quaternion);
+  const vis0=[...marks.values()].filter(m=>m.spr.visible);const placed=[];
+  // Fotos del mismo país que se pisan: de lejos solo se ve la de la ciudad más grande con un "+N"; al acercarte se separan y salen todas
+  for(const m of vis0){pv.copy(m.spr.position).project(camera);m.sx=(pv.x+1)/2*W;m.sy=(1-pv.y)/2*H;m.pw=m.spr.scale.x*H/(2*camera.position.distanceTo(m.spr.position)*tanF);m.under=null;m.more=0}
+  const byRank=[...vis0].sort((a,b)=>(b.rank-a.rank)||(a.ord-b.ord)),reps=[];
+  for(const m of byRank){const r=m.cc&&reps.find(q=>q.cc===m.cc&&Math.hypot(q.sx-m.sx,q.sy-m.sy)<Math.max(q.pw,m.pw)*(m.wasUnder?1.15:.95));if(r){m.under=r;r.more++}else reps.push(m)}
+  for(const m of vis0){m.wasUnder=!!m.under;if(m.under){m.va=(m.va??1)+(0-(m.va??1))*.2;m.spr.material.opacity*=m.va;if(m.va<.02)m.spr.visible=false;m.line.visible=false;if(m.badge)m.badge.style.opacity=0}}
+  const vis=reps.sort((a,b)=>a.ord-b.ord);
   for(const m of vis){pv.copy(m.spr.position).project(camera);const sx=(pv.x+1)/2*W,sy=(1-pv.y)/2*H;const ppw=H/(2*camera.position.distanceTo(m.spr.position)*tanF);
     const W0=m.spr.scale.x*ppw*.84,H0=m.spr.scale.y*ppw*.9;
     // probamos sitio: en su lugar, a los lados o un piso más arriba; si no cabe, la foto se hace más pequeña antes que desaparecer
@@ -545,7 +554,9 @@ function layoutMarks(){if(closeMode)return;const H=wrap.clientHeight,W=wrap.clie
     m.va=(m.va??1)+((ok?1:0)-(m.va??1))*.15;m.spr.material.opacity*=m.va;if(m.va<.02)m.spr.visible=false;m.line.visible=m.va>.3;
     m.off+=(off-m.off)*(m.off===0&&off===0?1:.18);m.dx=(m.dx||0)+(dx-(m.dx||0))*.18;if(m.off>.3)m.spr.position.addScaledVector(scrUp,m.off/ppw);
     if(Math.abs(m.dx)>.3){scrR.set(1,0,0).applyQuaternion(camera.quaternion);m.spr.position.addScaledVector(scrR,m.dx/ppw)}
-    const a=m.line.geometry.attributes.position;a.setXYZ(1,m.spr.position.x,m.spr.position.y,m.spr.position.z);a.needsUpdate=true}}
+    const a=m.line.geometry.attributes.position;a.setXYZ(1,m.spr.position.x,m.spr.position.y,m.spr.position.z);a.needsUpdate=true;
+    if(m.more>0&&m.va>.5){const bd=badgeFor(m);bd.textContent='+'+m.more;bd.style.opacity=1;bd.style.transform=`translate(${(sx+dx+w*.44).toFixed(1)}px,${(sy-off-h*.98).toFixed(1)}px) translate(-50%,-50%)`}else if(m.badge)m.badge.style.opacity=0}
+  for(const m of marks.values())if(m.badge&&!m.spr.visible)m.badge.style.opacity=0}
 
 /* ---------- loop ---------- */
 let voX=0,voY=0,giftJoin='';let selected=null,fly=null,fit=6,giftLift=0,giftLiftNow=0;const clock=new THREE.Clock();
