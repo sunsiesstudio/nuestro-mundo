@@ -33,7 +33,7 @@ function landAt(lat,lon){const fy=Math.min(H-1.001,Math.max(0,(90-lat)*ky-.5)),f
 // El mismo mapa como textura: el terreno pinta de agua lo que es mar aunque la malla sea más gruesa.
 const landTex=new THREE.Texture(LANDIMG);landTex.generateMipmaps=false;landTex.minFilter=THREE.LinearFilter;landTex.magFilter=THREE.LinearFilter;landTex.wrapS=THREE.RepeatWrapping;landTex.needsUpdate=true;
 const LIT={n:{value:0},d:{value:Array.from({length:32},()=>new THREE.Vector4())}};
-function updLitUniforms(){const vs=[...placeVis.values()].slice(0,32);LIT.n.value=vs.length;vs.forEach((v,i)=>LIT.d.value[i].set(v.n.x,v.n.y,v.n.z,v.litR*1.15))}
+function updLitUniforms(){const vs=[...placeVis.values()].slice(0,32);LIT.n.value=vs.length;vs.forEach((v,i)=>LIT.d.value[i].set(v.n.x,v.n.y,v.n.z,v.litR))}
 function coastMat(mat){mat.onBeforeCompile=sh=>{sh.uniforms.landTex={value:landTex};sh.uniforms.litN=LIT.n;sh.uniforms.litD=LIT.d;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vDirW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvDirW=normalize(position);');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vDirW;uniform sampler2D landTex;uniform int litN;uniform vec4 litD[32];').replace('#include <color_fragment>',`#include <color_fragment>
@@ -283,9 +283,16 @@ function buildPlace(p){
   townMaxSp=Math.max(.03,room,lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.025:0);townAvoid=lms.length?lms:null;townSty=(S&&STY[CITY_STY[S.city]])||STY[SCC[p.cc]]||STY.elf;townMonH=lms.length?Math.max(...lms.map(l=>{lmBox.setFromObject(l.g);lmBox.getSize(lmSize);return lmSize.y})):1;townMinSp=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.016:0;  const stHere=townSty;town(n,tier);if(!SHOW_TOWN){for(const k in B)B[k]=[];pave=null;glows.length=0;centers.length=before;
     // seis casas y edificios de la zona alrededor del monumento, y nada más
     const ext0=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr-.004)):0,rad=ext0*.92+.0042,rq=mulb(hash(p.id+'h')),a0=rq()*6.28,rc0=pick(stHere.roofs,rq);
-    for(let i=0;i<6;i++){const a=a0+i/6*Math.PI*2,d=offs(n,Math.cos(a)*rad,Math.sin(a)*rad);if(surf(d).r<WATER+.0012)continue;const yaw=-a+Math.PI/2,s2=.95+rq()*.2,wc=pick(stHere.walls,rq);
-      if(i%2===0){put(B.house,d,s2,yaw,{c:wc});if(stHere.roof==='flat')B.cap.push({p:d.clone().multiplyScalar(Math.max(surf(d).r,WATER)+.015*s2),n:d,s:s2*2.2,yaw,c:pick(stHere.caps,rq)});else put(stHere.roof==='gable'?B.gable:stHere.roof==='mansard'?B.mansard:B.roof,d,s2,yaw,{c:rc0})}
-      else{const floors=3+Math.round(rq()),h=floors*.0045;const o=put(B.block,d,s2*2.3,yaw,{h,c:wc});roofOn(d,o.r,h,s2,yaw,stHere,rc0,floors)}}}
+    // seis piezas distintas: casas de varios tamaños, edificios de alturas distintas y una torre redonda
+    const kinds=['house','block','house','tall','tower','wide'];for(let i=kinds.length-1;i>0;i--){const j=Math.floor(rq()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
+    const walls=[...stHere.walls].sort(()=>rq()-.5),roofs=stHere.roofs;
+    for(let i=0;i<6;i++){const a=a0+i/6*Math.PI*2+(rq()-.5)*.35,rr2=rad+(rq()-.5)*.0016,d=offs(n,Math.cos(a)*rr2,Math.sin(a)*rr2);if(surf(d).r<WATER+.0012)continue;
+      const yaw=-a+Math.PI/2+(rq()-.5)*.3,wc=walls[i%walls.length].clone().offsetHSL((rq()-.5)*.04,0,(rq()-.5)*.05),rc=roofs[Math.floor(rq()*roofs.length)].clone().offsetHSL(0,0,(rq()-.5)*.06),k=kinds[i];
+      const roofPut=(s2,top)=>{if(stHere.roof==='flat')B.cap.push({p:d.clone().multiplyScalar(top),n:d,s:s2*2.2,yaw,c:pick(stHere.caps,rq)});else(stHere.roof==='gable'?B.gable:stHere.roof==='mansard'?B.mansard:B.roof).push({p:d.clone().multiplyScalar(top-.015*s2),n:d,s:s2,yaw,c:rc})};
+      if(k==='house'){const s2=.8+rq()*.35,o=put(B.house,d,s2,yaw,{c:wc});roofPut(s2,o.r+.015*s2);if(stHere.roof!=='flat'&&rq()<.6)B.chim.push({p:d.clone().multiplyScalar(o.r),n:d,s:s2,yaw})}
+      else if(k==='tower'&&!stHere.noSpire){const s2=.85+rq()*.25,h=(.022+rq()*.01)*s2;const o=put(B.rt,d,s2,rq()*6.3,{h,c:wc});const top=d.clone().multiplyScalar(o.r+h);B.rb.push({p:top,n:d,s:s2});B.rr.push({p:top,n:d,s:s2,yaw:0,c:rc})}
+      else{const s2=(k==='tall'?.72:k==='wide'?1.18:.95)+rq()*.12,floors=k==='tall'?4+Math.round(rq()*2):k==='wide'?2+Math.round(rq()):3+Math.round(rq()*2),h=floors*.0045;
+        const o=put(B.block,d,s2*2.3,yaw,{h,c:wc});roofOn(d,o.r,h,s2,yaw,stHere,rc,floors)}}}
   townAvoid=null;townMinSp=0;townMaxSp=1;townSty=STY.elf;const myCenters=centers.splice(before);
   inst(rtG,rtMat,B.rt,o=>sc.set(o.s,o.h,o.s),inner);inst(rrG,roofMat,B.rr,null,inner);inst(rbG,goldMat,B.rb,null,inner);
   inst(hb,houseMat,B.house,null,inner);inst(rf,roofMat,B.roof,null,inner);inst(gable,roofMat,B.gable,null,inner);inst(mansard,roofMat,B.mansard,null,inner);inst(blk,blockMat,B.block,o=>sc.set(o.s,o.h,o.s),inner);inst(chimG,chimMat,B.chim,null,inner);inst(balcG,balcMat,B.balc,null,inner);inst(trencG,soft('#ffffff',{roughness:.3,metalness:.15}),B.trenc,null,inner);inst(wtG,soft('#b48d69'),B.wt,null,inner);inst(capG,roofMat,B.cap,null,inner);inst(tw,spireMat,B.tower,o=>sc.set(o.s,o.h,o.s),inner);inst(collarG,spireMat,B.collar,null,inner);inst(bandG,goldMat,B.band,null,inner);inst(tipG,goldMat,B.tip,null,inner);inst(dm,domeMat,B.dome,null,inner);
@@ -295,11 +302,11 @@ function buildPlace(p){
   for(const l of lms){const lg=l.g;lg.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});lg.position.copy(l.n.clone().multiplyScalar(Math.max(surf(l.n).r,WATER)));lg.quaternion.setFromUnitVectors(up,l.n);lg.rotateY(hash(l.key)%628/100);inner.add(lg)}
   if(lms.length){const ext=Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr));target=Math.max(target,ext*1.5+.04)}
   // Lo que se desbloquea es solo la ciudad: verde y niebla abierta justo alrededor, no media Europa.
-  const townR=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.004:.008;const litR=Math.min(townR*1.4+.008,Math.max(.012,room*.8));target=Math.min(target,litR*1.25+.012);
+  const townR=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.004:.008;const litR=Math.min(townR+.004,.022,Math.max(.01,room*.6));target=Math.min(target,litR*1.25+.012);
   for(const l of lms)l.g.traverse(o=>{if(o.isMesh)o.userData.pid=p.id});
-  myCenters.push({n,r:litR*1.7+.012});// sin árboles grandes del bosque encima del lugar
+  myCenters.push({n,r:Math.max(.038,litR*2)});// sin árboles grandes del bosque encima del lugar
   // un bosquecillo alegre alrededor del monumento (o del lugar, si no tiene)
-  if(!SHOW_TOWN){const rr=mulb(hash(p.id+'g')),gR=[],gB=[],gC=[];const r0=(lms.length?townR:.004)+.009,r1=Math.max(r0+.008,litR*1.65);const N=Math.round(14+r1*500);
+  if(!SHOW_TOWN){const rr=mulb(hash(p.id+'g')),gR=[],gB=[],gC=[];const r0=(lms.length?townR:.002)+.002,r1=Math.max(r0+.004,litR*1.2);const N=Math.round(14+r1*500);
     for(let i=0;i<N;i++){const a=rr()*6.283,rad=r0+Math.sqrt(rr())*(r1-r0);const d=offs(n,Math.cos(a)*rad,Math.sin(a)*rad);if(surf(d).r<WATER+.0012)continue;
       const k=rr(),s2=.6+rr()*.35;const o={p:d.clone().multiplyScalar(surf(d).r),n:d,s:s2,yaw:rr()*6.28,c:pick(crownCols,rr).clone()};(k<.6?gR:k<.85?gB:gC).push(o)}
     const silver=soft('#f1edf8',{roughness:.35,metalness:.35});inst(eTrunk,silver,gR,null,inner);inst(eCrown,leaf(),gR,null,inner);inst(eTrunk,silver,gC,null,inner);inst(eWillow,leaf(),gC,null,inner);inst(bushG,leaf(),gB,null,inner)}
@@ -537,7 +544,7 @@ function enterClose(p){
   c.addScaledVector(n,.02);const t=basis(n)[1];
   const span=v&&v.lms&&v.lms.length?Math.max(.08,...v.lms.map(l=>Math.hypot(l.x,l.y)+l.fr)):.07;const to=c.clone().addScaledVector(n,span*2.6+.12).addScaledVector(t,-(span*2.4+.1));
   closeSheets();fly=null;controls.enabled=false;controls.autoRotate=false;if(local){local.dispose();local=null}
-  closeMode={p,c,n,span,v,clear:{n:c.clone().normalize(),r:(v?v.litR:.02)*1.7+.01}};if(fine){scene.remove(fine);fine.geometry.dispose();fine=null}fine=finePatch(c.clone().normalize(),span*4+.28);scene.add(fine);
+  closeMode={p,c,n,span,v,clear:{n:c.clone().normalize(),r:Math.max(.045,(v?v.litR:.02)*2.4)}};if(fine){scene.remove(fine);fine.geometry.dispose();fine=null}fine=finePatch(c.clone().normalize(),span*4+.28);scene.add(fine);
   {const [ta,tb]=basis(n);sun.position.copy(c).addScaledVector(n,.5).addScaledVector(ta,.32).addScaledVector(tb,.22);sun.target.position.copy(c);sun.target.updateMatrixWorld();
    const e=span*1.7+.05,sc2=sun.shadow.camera;sc2.left=-e;sc2.right=e;sc2.top=e;sc2.bottom=-e;sc2.near=.05;sc2.far=1.2;sc2.updateProjectionMatrix();sun.castShadow=true;sunTo=1.35}centers.push(closeMode.clear);clearTrees();$('#closeName').textContent=esName(p.name);$('#closeBar').hidden=false;document.body.classList.add('close');
   tween={from:camera.position.clone(),to,lookFrom:new THREE.Vector3(),lookTo:c,upFrom:camera.up.clone(),upTo:n,t0:performance.now(),ms:reduce?1:1800,arc:.25,
