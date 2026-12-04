@@ -92,6 +92,7 @@
       <div class="ftools">
         <button class="ftool" id="vReroll" aria-label="Otro marco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Marco</span></button>
         <button class="ftool" id="vAdjust" aria-label="Mover la foto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg><span>Foto</span></button>
+        <button class="ftool" id="vMonBtn" aria-label="Monumento" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5H9zM8 7h8v13H8zM4 20h16M11 11h2v3h-2z"/></svg><span>Ciudad</span></button>
       </div></div>
     <div class="vinfo">
       <h2 id="vName"></h2>
@@ -106,9 +107,8 @@
 
 <section class="sheet" id="monSheet" aria-label="Monumento">
   <div class="grab"></div>
-  <div class="head"><h2>El monumento de <span id="monCity"></span></h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
-  <p class="sub">Elige cuál quieres ver en la ciudad.</p>
-  <div class="monpick" id="vMon"><div class="chips" id="vMonChips"></div></div>
+  <div class="head"><h2>¿Qué ponemos en <span id="monCity"></span>?</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
+  <div class="monpick" id="vMon"><div class="mongrid" id="vMonChips"></div></div>
 </section>
 
 <section class="sheet" id="adjSheet" aria-label="Ajustar foto">
