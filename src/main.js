@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042301';
-import {createFog} from './fog.js?v=202612042301';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042301';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042301';
+import {LAND} from './land.js?v=202612042306';
+import {createFog} from './fog.js?v=202612042306';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042306';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042306';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042301';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042301';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042301';
+import {initMusic} from './music.js?v=202612042306';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042306';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042306';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -533,10 +533,13 @@ function layoutMarks(){if(closeMode)return;const H=wrap.clientHeight,W=wrap.clie
     const W0=m.spr.scale.x*ppw*.84,H0=m.spr.scale.y*ppw*.9;
     // probamos sitio: en su lugar, a los lados o un piso más arriba; si no cabe, la foto se hace más pequeña antes que desaparecer
     let dx=0,off=0,ok=false,sc=1,w=W0,h=H0;
-    for(const f of [1,.72,.52]){w=W0*f;h=H0*f;const hits=(x,o)=>placed.some(r=>sx+x+w/2>r.l+2&&sx+x-w/2<r.r-2&&sy-o>r.t+2&&sy-o-h<r.b-2);
-      const tries=[[0,0],[-w*.55,0],[w*.55,0],[-w*1.05,0],[w*1.05,0],[0,h+4],[-w*.55,h+4],[w*.55,h+4]];
-      for(const [x,o] of tries){if(!hits(x,o)){dx=x;off=o;ok=true;break}}if(ok){sc=f;break}}
-    if(!ok){sc=.52;w=W0*sc;h=H0*sc;ok=true}
+    const TR=[[0,0],[-.55,0],[.55,0],[-1.05,0],[1.05,0],[0,1],[-.55,1],[.55,1]],FS=[1,.72,.52];
+    const fits=(fi,ti,pad)=>{const f=FS[fi],ww=W0*f,hh=H0*f,x=TR[ti][0]*ww,o=TR[ti][1]*(hh+4);return !placed.some(r=>sx+x+ww/2>r.l+pad&&sx+x-ww/2<r.r-pad&&sy-o>r.t+pad&&sy-o-hh<r.b-pad)};
+    // se queda donde estaba mientras siga cabiendo (con margen), así no bailan; solo busca sitio nuevo si choca de verdad
+    let ch=m.ch;
+    if(ch){const better=ch[0]>0&&fits(0,0,8);if(better||!fits(ch[0],ch[1],-6))ch=null}
+    if(!ch){outer:for(let fi=0;fi<FS.length;fi++)for(let ti=0;ti<TR.length;ti++)if(fits(fi,ti,2)){ch=[fi,ti];break outer}}
+    if(!ch)ch=[2,0];m.ch=ch;sc=FS[ch[0]];w=W0*sc;h=H0*sc;dx=TR[ch[1]][0]*w;off=TR[ch[1]][1]*(h+4);ok=true;
     placed.push({l:sx+dx-w/2,r:sx+dx+w/2,t:sy-off-h,b:sy-off});
     m.sc=(m.sc??1)+(sc-(m.sc??1))*.18;m.spr.scale.multiplyScalar(m.sc);
     m.va=(m.va??1)+((ok?1:0)-(m.va??1))*.15;m.spr.material.opacity*=m.va;if(m.va<.02)m.spr.visible=false;m.line.visible=m.va>.3;
