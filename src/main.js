@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612041942';
-import {createFog} from './fog.js?v=202612041942';
-import {citySets,buildLandmark} from './landmarks.js?v=202612041942';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041942';
+import {LAND} from './land.js?v=202612042235';
+import {createFog} from './fog.js?v=202612042235';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042235';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042235';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612041942';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041942';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041942';
+import {initMusic} from './music.js?v=202612042235';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042235';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042235';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -530,18 +530,22 @@ const scrUp=new THREE.Vector3(),scrR=new THREE.Vector3(),pv=new THREE.Vector3();
 function layoutMarks(){if(closeMode)return;const H=wrap.clientHeight,W=wrap.clientWidth,tanF=Math.tan(camera.fov*D/2);scrUp.set(0,1,0).applyQuaternion(camera.quaternion);
   const vis=[...marks.values()].filter(m=>m.spr.visible).sort((a,b)=>a.ord-b.ord);const placed=[];
   for(const m of vis){pv.copy(m.spr.position).project(camera);const sx=(pv.x+1)/2*W,sy=(1-pv.y)/2*H;const ppw=H/(2*camera.position.distanceTo(m.spr.position)*tanF);
-    const w=m.spr.scale.x*ppw*.84,h=m.spr.scale.y*ppw*.9;
-    // probamos sitio: en su lugar, un poco a los lados o un piso más arriba; si no cabe, se esconde hasta que acerques el zoom
-    const hits=(dx,off)=>placed.some(r=>sx+dx+w/2>r.l+2&&sx+dx-w/2<r.r-2&&sy-off>r.t+2&&sy-off-h<r.b-2);
-    let dx=0,off=0,ok=true;const tries=[[0,0],[-w*.55,0],[w*.55,0],[0,h+4],[-w*.55,h+4],[w*.55,h+4]];ok=false;for(const [x,o] of tries){if(!hits(x,o)){dx=x;off=o;ok=true;break}}
-    if(ok)placed.push({l:sx+dx-w/2,r:sx+dx+w/2,t:sy-off-h,b:sy-off});
+    const W0=m.spr.scale.x*ppw*.84,H0=m.spr.scale.y*ppw*.9;
+    // probamos sitio: en su lugar, a los lados o un piso más arriba; si no cabe, la foto se hace más pequeña antes que desaparecer
+    let dx=0,off=0,ok=false,sc=1,w=W0,h=H0;
+    for(const f of [1,.72,.52]){w=W0*f;h=H0*f;const hits=(x,o)=>placed.some(r=>sx+x+w/2>r.l+2&&sx+x-w/2<r.r-2&&sy-o>r.t+2&&sy-o-h<r.b-2);
+      const tries=[[0,0],[-w*.55,0],[w*.55,0],[-w*1.05,0],[w*1.05,0],[0,h+4],[-w*.55,h+4],[w*.55,h+4]];
+      for(const [x,o] of tries){if(!hits(x,o)){dx=x;off=o;ok=true;break}}if(ok){sc=f;break}}
+    if(!ok){sc=.52;w=W0*sc;h=H0*sc;ok=true}
+    placed.push({l:sx+dx-w/2,r:sx+dx+w/2,t:sy-off-h,b:sy-off});
+    m.sc=(m.sc??1)+(sc-(m.sc??1))*.18;m.spr.scale.multiplyScalar(m.sc);
     m.va=(m.va??1)+((ok?1:0)-(m.va??1))*.15;m.spr.material.opacity*=m.va;if(m.va<.02)m.spr.visible=false;m.line.visible=m.va>.3;
     m.off+=(off-m.off)*(m.off===0&&off===0?1:.18);m.dx=(m.dx||0)+(dx-(m.dx||0))*.18;if(m.off>.3)m.spr.position.addScaledVector(scrUp,m.off/ppw);
     if(Math.abs(m.dx)>.3){scrR.set(1,0,0).applyQuaternion(camera.quaternion);m.spr.position.addScaledVector(scrR,m.dx/ppw)}
     const a=m.line.geometry.attributes.position;a.setXYZ(1,m.spr.position.x,m.spr.position.y,m.spr.position.z);a.needsUpdate=true}}
 
 /* ---------- loop ---------- */
-let voX=0,voY=0;let selected=null,fly=null,fit=6,giftLift=0,giftLiftNow=0;const clock=new THREE.Clock();
+let voX=0,voY=0,giftJoin='';let selected=null,fly=null,fit=6,giftLift=0,giftLiftNow=0;const clock=new THREE.Clock();
 function size(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   fit=Math.max(4.4,1.3/Math.tan(Math.atan(Math.tan(19*D)*camera.aspect)));controls.maxDistance=fit*1.7;if(!size.done){camera.position.setLength(fit);size.done=1}}
 new ResizeObserver(size).observe(wrap);size();
@@ -567,7 +571,7 @@ renderer.setAnimationLoop(()=>{
     if(Math.abs(giftLiftNow)<.001&&gt===0){giftLiftNow=0;camera.clearViewOffset()}else camera.setViewOffset(w,h,0,h*giftLiftNow,w,h)}
   for(const [id,m] of marks){const bob=reduce?0:Math.sin(t*1.4+m.ph)*.006;m.spr.position.copy(m.top).addScaledVector(m.n,bob);
     m.g.visible=!closeMode;const k=id===selected?1.3:1;const fade=closeMode?0:Math.min(1,Math.max(0,(m.n.dot(camDir)+.05)*4))*ss(1.27,1.42,camera.position.length());m.spr.material.opacity=fade;m.spr.visible=fade>0;
-    const zf=Math.min(1,Math.max(.6,(camera.position.length()-1)/2.4));const s=m.spr.scale.x+(.16*k*zf-m.spr.scale.x)*.15;m.spr.scale.set(s,s*FH/FW,1)}
+    const zf=Math.min(1,Math.max(.6,(camera.position.length()-1)/2.4));m.bs=(m.bs??m.spr.scale.x);const s=m.bs+(.16*k*zf-m.bs)*.15;m.bs=s;m.spr.scale.set(s,s*FH/FW,1)}
   layoutMarks();
   {const vs=closeMode&&$('#viewSheet').classList.contains('show');const W=wrap.clientWidth,H=wrap.clientHeight,side=W>760;
    const tx=vs&&side?W*.2:0,ty=vs&&!side?H*.24:0;voX+=(tx-voX)*.08;voY+=(ty-voY)*.08;
@@ -749,10 +753,10 @@ function openSheet(id){document.querySelectorAll('.sheet.show').forEach(s=>s.cla
 // Bajar la hoja con el dedo para cerrarla: sigue al dedo 1:1 y decide con la inercia del gesto, no solo con la distancia.
 function dragToClose(sh){let y0=0,dy=0,on=false,live=false,hist=[];
   const project=v=>(v/1000)*.998/(1-.998);
-  sh.addEventListener('touchstart',e=>{if(e.touches.length!==1||sh.scrollTop>0||e.target.closest('input,textarea,select,canvas,.adjwrap,.results'))return;
+  sh.addEventListener('touchstart',e=>{const sc=e.target.closest('.vscroll');if(e.touches.length!==1||sh.scrollTop>0||(sc&&sc.scrollTop>0)||e.target.closest('input,textarea,select,canvas,.adjwrap,.results'))return;
     on=true;live=false;dy=0;y0=e.touches[0].clientY;hist=[[y0,e.timeStamp]]},{passive:true});
   sh.addEventListener('touchmove',e=>{if(!on)return;const y=e.touches[0].clientY,d=y-y0;
-    if(!live){if(d>8&&sh.scrollTop<=0){live=true;sh.classList.add('dragging');y0=y}else if(d<-4){on=false;return}else return}
+    if(!live){const sc=e.target.closest&&e.target.closest('.vscroll');if(d>8&&sh.scrollTop<=0&&!(sc&&sc.scrollTop>0)){live=true;sh.classList.add('dragging');y0=y}else if(d<-4){on=false;return}else return}
     dy=Math.max(0,y-y0);hist.push([y,e.timeStamp]);if(hist.length>6)hist.shift();sh.style.translate='0 '+dy+'px';e.preventDefault()},{passive:false});
   const end=()=>{if(!on)return;on=false;if(!live)return;live=false;sh.classList.remove('dragging');
     const a=hist[0],b=hist[hist.length-1];const v=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1])*1000:0;
@@ -906,7 +910,7 @@ const giftData=()=>({paper:giftPaper,to:$('#gTo').value.trim().slice(0,60),from:
 $('#gTry').onclick=async()=>{closeSheets();await playGift(giftData(),{onOpen:introReveal})};
 $('#gMake').onclick=async()=>{const g=giftData();const btn=$('#gMake');btn.disabled=true;const res=$('#gResult');res.replaceChildren();
   try{
-    if(cloud){$('#gStatus').textContent='Envolviendo…';const id=await cloud.makeGift(g);worldMeta.gift=g;$('#gStatus').textContent='';showLink(res,location.origin+location.pathname+'#regalo='+id,'Te he hecho un regalo')}
+    if(cloud){$('#gStatus').textContent='Envolviendo…';const id=await cloud.makeGift(g);let inv='';try{inv=await cloud.invite()}catch(e){}worldMeta.gift=g;$('#gStatus').textContent='';showLink(res,location.origin+location.pathname+'#regalo='+id+(inv?'.'+inv:''),'Te he hecho un regalo')}
     else if(coll){await saveMeta({gift:g});try{history.replaceState(null,'','#regalo')}catch(e){location.hash='regalo'}
       const p=document.createElement('p');p.className='linkbox';p.textContent='Listo. Ahora comparte esta página desde el botón Compartir de Claude. Quien la abra con ese enlace verá primero el regalo envuelto. Dale acceso como Editor si quieres que también pueda añadir lugares.';res.append(p)}
     else{$('#gStatus').textContent='Envolviendo…';const ps=[];let photos=0;
@@ -973,8 +977,8 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.ma
 
 (async()=>{
   const h=location.hash;
-  if(h.startsWith('#regalo=')&&h.includes('.')&&cloudConfigured){try{const [wid,gid]=h.slice(8).split('.');const d=await openGift(wid,gid);
-    giftView={title:d.title||'Nuestro mundo',music:d.music,gift:d.gift||{},places:d.places.filter(p=>typeof p.lat==='number')};$('#giftBanner').hidden=false}catch(e){giftView=null}}
+  if(h.startsWith('#regalo=')&&h.includes('.')&&cloudConfigured){try{const [wid,gid,inv]=h.slice(8).split('.');const d=await openGift(wid,gid);giftJoin=inv||'';
+    giftView={title:d.title||'Nuestro mundo',music:d.music,gift:d.gift||{},places:d.places.filter(p=>typeof p.lat==='number')};$('#giftBanner').hidden=false;if(giftJoin){$('#gBannerOwn').textContent='Añadir lugares juntos';$('#gBannerOwn').onclick=()=>{location.hash='#unirse='+giftJoin;location.reload()}}}catch(e){giftView=null}}
   else if(h.startsWith('#regalo=')){try{const d=await unpack(h.slice(8));
     giftView={title:d.title||'Nuestro mundo',music:d.music||'',gift:d.g||{},places:(d.p||[]).map(o=>({id:o.i||('g'+hash(o.n+o.a+o.o)),kind:'place',name:o.n,lat:o.a,lon:o.o,cc:o.c,reg:o.r,date:o.d,note:o.t,photoData:o.f||''}))};
     $('#giftBanner').hidden=false}catch(e){giftView=null}}

@@ -545,3 +545,12 @@ button:active:not(:disabled),.chips button:active,.tool:active{transform:scale(.
 body:has(.sheet.show) .close-bar{opacity:0;pointer-events:none}
 .close-bar{transition:opacity .25s}
 #viewSheet .x.abs{top:22px!important;right:22px!important}
+
+/* todo el contenido hace scroll; la X y el lápiz se quedan fijos */
+#viewSheet .vscroll{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding-bottom:64px;margin:0 -4px;padding-left:4px;padding-right:4px}
+#viewSheet .vscroll::-webkit-scrollbar{display:none}
+#viewSheet #vNote{overflow:visible;flex:none}
+#viewSheet .actrow.vcorner{position:absolute;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));margin:0!important;z-index:3}
+#viewSheet .x.abs{z-index:3}
+
+#aInvite,#aResult{display:none!important}
