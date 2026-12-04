@@ -520,3 +520,18 @@ button:active:not(:disabled),.chips button:active,.tool:active{transform:scale(.
 .invcta{width:100%;margin:6px 0 16px;text-align:left}
 #aResult:empty{display:none}
 #aResult{margin:-4px 0 16px}
+/* marco del papel: una sola línea fina que sigue la forma de la tarjeta y no se mueve al hacer scroll */
+#viewSheet::before,#viewSheet::after{display:none!important;content:none!important}
+#viewSheet{box-shadow:inset 0 0 0 9px #fbf7ef,inset 0 0 0 10px rgba(196,160,92,.4),0 -10px 40px rgba(20,10,60,.18)}
+#viewSheet #vNote{margin:14px auto 10px!important;max-width:30ch;width:auto}
+
+/* fecha en una línea, firma bajo la nota y el lápiz en la esquina */
+#viewSheet #vMeta{display:block;text-align:center;margin-top:2px}
+#viewSheet #vMeta span{background:none!important;padding:0!important;font-weight:600;font-size:14px;color:#8a7f9c;letter-spacing:.02em}
+#viewSheet .vby{text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:17px;color:#8a7f9c;margin:2px 0 0}
+#viewSheet .actrow.vcorner{justify-content:flex-end;margin:10px 0 0!important}
+#viewSheet .vcorner .act{width:42px;height:42px;min-height:0}
+
+#eNote{min-height:190px;field-sizing:content;max-height:50vh}
+
+#viewSheet .vtop{padding-top:26px}

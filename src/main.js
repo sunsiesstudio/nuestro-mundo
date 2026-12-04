@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612041925';
-import {createFog} from './fog.js?v=202612041925';
-import {citySets,buildLandmark} from './landmarks.js?v=202612041925';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041925';
+import {LAND} from './land.js?v=202612041930';
+import {createFog} from './fog.js?v=202612041930';
+import {citySets,buildLandmark} from './landmarks.js?v=202612041930';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041930';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612041925';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041925';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041925';
+import {initMusic} from './music.js?v=202612041930';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041930';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041930';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -263,7 +263,10 @@ function monFor(p,S){return S.items.find(it=>it[0]===p.mon)||S.items[0]}
 function layoutSet(S,p){const c=ll2v(S.lat,S.lon).normalize();const r=mulb(hash(S.city));const placed=[];
   for(const [key,name] of [monFor(p,S)]){const g=HEROES.has(key)?buildHero(key,THREE):elvenBase(key,buildLandmark(key,THREE),THREE);g.scale.multiplyScalar(.72);solidBox(g,lmBox);lmBox.getSize(lmSize);const fr=Math.max(lmSize.x,lmSize.z)/2+.004;
     let pos=null;
-    if(!placed.length)pos={x:0,y:0};
+    // el monumento principal busca tierra firme: si su planta pisa el mar, se mueve tierra adentro lo justo
+    if(!placed.length){const dry=(x,y)=>{for(let k=0;k<=12;k++){const a=k/12*6.283,rr=k?fr*1.1:0;if(surf(offs(c,x+Math.cos(a)*rr,y+Math.sin(a)*rr)).L<.55)return false}return true};
+      if(dry(0,0))pos={x:0,y:0};else for(let ring=1;ring<=30&&!pos;ring++){const rad=ring*.0025;for(let t=0;t<16;t++){const a=t/16*6.283;if(dry(Math.cos(a)*rad,Math.sin(a)*rad)){pos={x:Math.cos(a)*rad,y:Math.sin(a)*rad};break}}}
+      if(!pos)pos={x:0,y:0}}
     else for(let ring=1;ring<40&&!pos;ring++){const rad=ring*.008;const a0=r()*6.283;for(let t=0;t<12;t++){const a=a0+t/12*6.283;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;
       if(placed.every(q=>Math.hypot(q.x-x,q.y-y)>q.fr+fr)){pos={x,y};break}}}
     placed.push({key,name,g,fr,x:pos.x,y:pos.y,n:offs(c,pos.x,pos.y)})}
@@ -299,7 +302,7 @@ function buildPlace(p){
   if(pave)inner.add(pavePatch(pave));
   if(glows.length)inner.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(glows),tipMat));
   let target=Math.min(TIER[tier].sp,room)*1.8+.05;
-  for(const l of lms){const lg=l.g;lg.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});lg.position.copy(l.n.clone().multiplyScalar(Math.max(surf(l.n).r,WATER)));lg.quaternion.setFromUnitVectors(up,l.n);lg.rotateY(hash(l.key)%628/100);inner.add(lg)}
+  for(const l of lms){const lg=l.g;lg.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});let gr=Math.max(surf(l.n).r,WATER);for(let k=0;k<12;k++){const a=k/12*6.283;gr=Math.min(gr,Math.max(surf(offs(l.n,Math.cos(a)*l.fr*.8,Math.sin(a)*l.fr*.8)).r,WATER))}lg.position.copy(l.n.clone().multiplyScalar(gr-.0004));lg.quaternion.setFromUnitVectors(up,l.n);lg.rotateY(hash(l.key)%628/100);inner.add(lg)}
   if(lms.length){const ext=Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr));target=Math.max(target,ext*1.5+.04)}
   // Lo que se desbloquea es solo la ciudad: verde y niebla abierta justo alrededor, no media Europa.
   const townR=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.004:.008;const litR=Math.min(townR+.004,.022,Math.max(.01,room*.6));target=Math.min(target,litR*1.25+.012);
@@ -797,8 +800,9 @@ async function openView(p){viewing=p;$('#vName').textContent=esName(p.name);$('#
   $('#vAdjust').hidden=!canWrite||!photoSrc(p);{const S=setFor(p);$('#vMonBtn').hidden=!canWrite||!S||S.items.length<2}
   $('#vDel').textContent='Quitar este lugar';$('#vDel').dataset.armed='';$('#vFrame').removeAttribute('src');openSheet('#viewSheet');
   const f=await frameFor(p);if(viewing===p)$('#vFrame').src=f.png;
-  if(cloud&&p.byName&&p.by!==(cloudUser&&cloudUser.uid))add('Lo añadió '+p.byName);
-  if(p.by&&userNs&&p.by!==uid){try{const ps=await userNs.profiles([p.by]);const nm=ps&&ps[p.by]&&ps[p.by].name;if(nm&&viewing===p)add('Lo añadió '+nm)}catch(e){}}}
+  const by=$('#vBy');by.hidden=true;const setBy=n=>{if(n&&viewing===p){by.textContent='por '+n;by.hidden=false}};
+  if(p.by&&cloudUser&&p.by===cloudUser.uid)setBy(cloudUser.displayName||p.byName);else if(p.byName)setBy(p.byName);
+  if(p.by&&userNs&&p.by!==uid&&!p.byName){try{const ps=await userNs.profiles([p.by]);setBy(ps&&ps[p.by]&&ps[p.by].name)}catch(e){}}}
 $('#vEdit').onclick=()=>{if(viewing)openEdit(viewing,false)};
 // Elegir cuál de los tres monumentos de la ciudad sale
 function openMonPicker(p){const S=setFor(p);if(!S||S.items.length<2||!canWrite)return false;$('#monCity').textContent=esName(p.name);renderMon(p);openSheet('#monSheet');return true}
