@@ -210,7 +210,7 @@ function pavePatch(P){const N=28,pos=[],uv=[],col=[],idx=[];const cy=Math.cos(P.
   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:paveTex(P),vertexColors:true,transparent:true,depthWrite:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;m.renderOrder=1;return m}
 // Las ciudades se dibujan a escala TOWNK: casas más pequeñas y juntas, que no tapen el mapa.
 // Sin casas ni edificios: cada lugar es su monumento (si lo tiene) rodeado de árboles verdes.
-const SHOW_TOWN=false;
+const SHOW_TOWN=false,SHOW_SIX=false;
 const TOWNK=.62,kp=new THREE.Vector3();
 function inst(geo,mat,arr,fn,parent=scene){if(!arr.length)return null;const im=new THREE.InstancedMesh(geo,mat,arr.length);im.castShadow=im.receiveShadow=true;const town=parent!==scene;
   arr.forEach((o,i)=>{qt.setFromUnitVectors(up,o.n);if(o.yaw){const y=new THREE.Quaternion().setFromAxisAngle(up,o.yaw);qt.multiply(y)}fn?fn(o):sc.set(o.s,o.s,o.s);
@@ -286,7 +286,7 @@ function buildPlace(p){
     // seis piezas distintas: casas de varios tamaños, edificios de alturas distintas y una torre redonda
     const kinds=['house','block','house','tall','tower','wide'];for(let i=kinds.length-1;i>0;i--){const j=Math.floor(rq()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
     const walls=[...stHere.walls].sort(()=>rq()-.5),roofs=stHere.roofs;
-    for(let i=0;i<6;i++){const a=a0+i/6*Math.PI*2+(rq()-.5)*.35,rr2=rad+(rq()-.5)*.0016,d=offs(n,Math.cos(a)*rr2,Math.sin(a)*rr2);if(surf(d).r<WATER+.0012)continue;
+    for(let i=0;i<(SHOW_SIX?6:0);i++){const a=a0+i/6*Math.PI*2+(rq()-.5)*.35,rr2=rad+(rq()-.5)*.0016,d=offs(n,Math.cos(a)*rr2,Math.sin(a)*rr2);if(surf(d).r<WATER+.0012)continue;
       const yaw=-a+Math.PI/2+(rq()-.5)*.3,wc=walls[i%walls.length].clone().offsetHSL((rq()-.5)*.04,0,(rq()-.5)*.05),rc=roofs[Math.floor(rq()*roofs.length)].clone().offsetHSL(0,0,(rq()-.5)*.06),k=kinds[i];
       const roofPut=(s2,top)=>{if(stHere.roof==='flat')B.cap.push({p:d.clone().multiplyScalar(top),n:d,s:s2*2.2,yaw,c:pick(stHere.caps,rq)});else(stHere.roof==='gable'?B.gable:stHere.roof==='mansard'?B.mansard:B.roof).push({p:d.clone().multiplyScalar(top-.015*s2),n:d,s:s2,yaw,c:rc})};
       if(k==='house'){const s2=.8+rq()*.35,o=put(B.house,d,s2,yaw,{c:wc});roofPut(s2,o.r+.015*s2);if(stHere.roof!=='flat'&&rq()<.6)B.chim.push({p:d.clone().multiplyScalar(o.r),n:d,s:s2,yaw})}
@@ -494,15 +494,18 @@ async function syncMarks(){
   frameHits=[...marks.values()].map(m=>m.spr)}
 
 /* Los marcos no se pisan: si dos se tocan en pantalla, el más reciente sube por encima del más antiguo. */
-const scrUp=new THREE.Vector3(),pv=new THREE.Vector3();
+const scrUp=new THREE.Vector3(),scrR=new THREE.Vector3(),pv=new THREE.Vector3();
 function layoutMarks(){if(closeMode)return;const H=wrap.clientHeight,W=wrap.clientWidth,tanF=Math.tan(camera.fov*D/2);scrUp.set(0,1,0).applyQuaternion(camera.quaternion);
   const vis=[...marks.values()].filter(m=>m.spr.visible).sort((a,b)=>a.ord-b.ord);const placed=[];
   for(const m of vis){pv.copy(m.spr.position).project(camera);const sx=(pv.x+1)/2*W,sy=(1-pv.y)/2*H;const ppw=H/(2*camera.position.distanceTo(m.spr.position)*tanF);
-    const w=m.spr.scale.x*ppw*.84,h=m.spr.scale.y*ppw*.9;let off=0;
-    for(let it=0;it<placed.length+1;it++){let moved=false;for(const r of placed){const bot=sy-off,top=bot-h;
-      if(sx+w/2>r.l+2&&sx-w/2<r.r-2&&bot>r.t+2&&top<r.b-2){off+=bot-r.t+4;moved=true}}if(!moved)break}
-    placed.push({l:sx-w/2,r:sx+w/2,t:sy-off-h,b:sy-off});
-    m.off+=(off-m.off)*(m.off===0&&off===0?1:.18);if(m.off>.3)m.spr.position.addScaledVector(scrUp,m.off/ppw);
+    const w=m.spr.scale.x*ppw*.84,h=m.spr.scale.y*ppw*.9;
+    // probamos sitio: en su lugar, un poco a los lados o un piso más arriba; si no cabe, se esconde hasta que acerques el zoom
+    const hits=(dx,off)=>placed.some(r=>sx+dx+w/2>r.l+2&&sx+dx-w/2<r.r-2&&sy-off>r.t+2&&sy-off-h<r.b-2);
+    let dx=0,off=0,ok=true;const tries=[[0,0],[-w*.55,0],[w*.55,0],[0,h+4],[-w*.55,h+4],[w*.55,h+4]];ok=false;for(const [x,o] of tries){if(!hits(x,o)){dx=x;off=o;ok=true;break}}
+    if(ok)placed.push({l:sx+dx-w/2,r:sx+dx+w/2,t:sy-off-h,b:sy-off});
+    m.va=(m.va??1)+((ok?1:0)-(m.va??1))*.15;m.spr.material.opacity*=m.va;if(m.va<.02)m.spr.visible=false;m.line.visible=m.va>.3;
+    m.off+=(off-m.off)*(m.off===0&&off===0?1:.18);m.dx=(m.dx||0)+(dx-(m.dx||0))*.18;if(m.off>.3)m.spr.position.addScaledVector(scrUp,m.off/ppw);
+    if(Math.abs(m.dx)>.3){scrR.set(1,0,0).applyQuaternion(camera.quaternion);m.spr.position.addScaledVector(scrR,m.dx/ppw)}
     const a=m.line.geometry.attributes.position;a.setXYZ(1,m.spr.position.x,m.spr.position.y,m.spr.position.z);a.needsUpdate=true}}
 
 /* ---------- loop ---------- */
@@ -532,7 +535,7 @@ renderer.setAnimationLoop(()=>{
     if(Math.abs(giftLiftNow)<.001&&gt===0){giftLiftNow=0;camera.clearViewOffset()}else camera.setViewOffset(w,h,0,h*giftLiftNow,w,h)}
   for(const [id,m] of marks){const bob=reduce?0:Math.sin(t*1.4+m.ph)*.006;m.spr.position.copy(m.top).addScaledVector(m.n,bob);
     m.g.visible=!closeMode;const k=id===selected?1.3:1;const fade=closeMode?0:Math.min(1,Math.max(0,(m.n.dot(camDir)+.05)*4))*ss(1.2,1.42,camera.position.length());m.spr.material.opacity=fade;m.spr.visible=fade>0;
-    const s=m.spr.scale.x+(.16*k-m.spr.scale.x)*.15;m.spr.scale.set(s,s*FH/FW,1)}
+    const zf=Math.min(1,Math.max(.6,(camera.position.length()-1)/2.4));const s=m.spr.scale.x+(.16*k*zf-m.spr.scale.x)*.15;m.spr.scale.set(s,s*FH/FW,1)}
   layoutMarks();
   renderer.render(scene,camera)});
 requestAnimationFrame(()=>{$('#boot').style.opacity=0});
@@ -660,7 +663,7 @@ const setSync=t=>{const s=$('#sync');s.textContent=t;s.hidden=!t};
 async function initStore(){
   const local=async()=>{places=(await localRead()).filter(p=>p&&typeof p.lat==='number');setSync('Guardado en este navegador');
     let m=null;try{m=await idb.get('meta')}catch(e){}if(!m){try{const t=localStorage.getItem(LS+'-title');if(t)m={title:t}}catch(e){}}if(m)applyMeta(m,false);refresh();markReady()};
-  if(giftView){places=giftView.places;applyMeta({title:giftView.title,music:giftView.music},false);setSync('');canWrite=false;applyRole();refresh();revealReady=true;return}
+  if(giftView){places=giftView.places;applyMeta({title:giftView.title,music:giftView.music},false);setSync('');canWrite=demoMode;applyRole();refresh();revealReady=true;return}
   if(!window.claude||!window.claude.use){if(cloudConfigured){await startCloud(local);return}await local();return}
   let db=null;try{[db,userNs]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){}
   if(!db){await local();return}
@@ -693,16 +696,16 @@ async function persist(fn){pendingSaves++;toast('Guardando…','busy',0);let up=
   catch(e){toast(saveErr(e),'err',0);throw e}
   finally{if(!up)pendingSaves--}}
 const noWorld=()=>{const e=new Error('no-world');e.code='no-world';return e};
-async function savePlace(p,newPhoto){if(cloudUser&&!cloud)throw noWorld();
+async function savePlace(p,newPhoto){if(demoMode){const loc={...clean(p),id:p.id,photoData:newPhoto||p.photoData||'',photoUrl:newPhoto?'':(p.photoUrl||'')};const i=places.findIndex(x=>x.id===p.id);if(i<0)places.push(loc);else places[i]=loc;refresh();toast('Cambios guardados en la demo');return}if(cloudUser&&!cloud)throw noWorld();
   if(cloud){const c=cloud,data={...clean(p),id:p.id,byName:p.byName||''};const i=places.findIndex(x=>x.id===p.id);const loc={...data,photoData:newPhoto||p.photoData||''};if(i<0)places.push(loc);else places[i]=loc;refresh();
     return persist(()=>c.savePlace(data,newPhoto))}if(coll){await coll.doc(p.id).set(clean(p))}else{const i=places.findIndex(x=>x.id===p.id);const c={...clean(p),id:p.id};if(i<0)places.push(c);else places[i]=c;localWrite();refresh()}}
-async function deletePlace(p){if(cloudUser&&!cloud)throw noWorld();if(cloud){const c=cloud;return persist(()=>c.deletePlace(p))}if(coll){await coll.doc(p.id).delete();if(p.photoId&&assets){try{await assets.delete(p.photoId)}catch(e){}}}else{places=places.filter(x=>x.id!==p.id);localWrite();refresh()}}
+async function deletePlace(p){if(demoMode){places=places.filter(x=>x.id!==p.id);if(giftView)giftView.places=places;refresh();return}if(cloudUser&&!cloud)throw noWorld();if(cloud){const c=cloud;return persist(()=>c.deletePlace(p))}if(coll){await coll.doc(p.id).delete();if(p.photoId&&assets){try{await assets.delete(p.photoId)}catch(e){}}}else{places=places.filter(x=>x.id!==p.id);localWrite();refresh()}}
 function setTitle(t){$('#titleTx').textContent=t;document.title=t;const w=$('#aWorldName');if(w)w.textContent=t}
 let worldMeta={};
 async function saveMeta(patch){Object.assign(worldMeta,patch);if(giftView)return;if(cloud){const c=cloud;try{await persist(()=>c.saveMeta(patch))}catch(e){}return}if(metaRef){try{await metaRef.set({...worldMeta})}catch(e){}}else{try{await idb.set('meta',{...worldMeta})}catch(e){}}}
 function applyMeta(d,fromServer){if(!d)return;const prevMusic=worldMeta.music;worldMeta={...d};if(typeof d.title==='string'&&d.title.trim())setTitle(d.title);
   if(music&&d.music&&typeof d.music==='object')music.setChoice(d.music);if(fromServer)maybeOpenGift()}
-function applyRole(){$('#addBtn').hidden=!canWrite;$('#vAdjust').hidden=!canWrite;$('#vReroll').hidden=!canWrite;$('#giftBtn').hidden=!canWrite;$('#vEdit').hidden=!canWrite;$('#vDel').hidden=!canWrite;$('#title').disabled=!canWrite}
+function applyRole(){$('#addBtn').hidden=!canWrite;$('#vDel').hidden=!canWrite;$('#vAdjust').hidden=!canWrite;$('#vReroll').hidden=!canWrite;$('#giftBtn').hidden=!canWrite;$('#vEdit').hidden=!canWrite;$('#vDel').hidden=!canWrite;$('#title').disabled=!canWrite}
 
 /* ---------- sheets ---------- */
 const veil=$('#veil');
@@ -836,7 +839,7 @@ music=initMusic({openSheet:id=>openSheet(id),
   saveChoice:c=>{if(canWrite&&!giftView)saveMeta({music:c})}});
 
 /* ---------- regalo ---------- */
-let giftView=null,giftPaper=PAPERS[0].id,giftPlayed=false;
+const demoMode=location.hash==='#demo';let giftView=null,giftPaper=PAPERS[0].id,giftPlayed=false;
 const b64u={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
   dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const b=atob(t);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}};
 async function pack(obj){const data=new TextEncoder().encode(JSON.stringify(obj));if(!window.CompressionStream)return'j'+b64u.enc(data);
