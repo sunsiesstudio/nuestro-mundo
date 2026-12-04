@@ -7,7 +7,7 @@ const flower = (x, y, r, c, m) => [0, 72, 144, 216, 288].map(a => `<circle cx="$
 export const PAPERS = [
   {id: 'estrellas', name: 'Noche estrellada', bg: '#302b70', ribbon: '#e9c46a', bow: '#f3d88f',
     pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">${star(12, 12, 6, '#f3d88f')}${star(36, 34, 4, '#f3d88f')}<circle cx="34" cy="10" r="1.4" fill="#fff"/><circle cx="8" cy="36" r="1.2" fill="#d9ccff"/><circle cx="24" cy="24" r="1" fill="#fff"/></svg>`)},
-  {id: 'gatitos', name: 'Gatitos', bg: '#f5c6d4', ribbon: '#fffaf0', bow: '#ffffff',
+  {id: 'gatitos', name: 'Gatitos', bg: '#1c1a22', ribbon: '#f5c6d4', bow: '#f8d3df',
     pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><g transform="translate(12 14)"><path d="M-7 -2 L-6 -10 L-2 -5 L2 -5 L6 -10 L7 -2 Q8 6 0 7 Q-8 6 -7 -2Z" fill="#fff"/><circle cx="-2.6" cy="0" r="1" fill="#6f5a7a"/><circle cx="2.6" cy="0" r="1" fill="#6f5a7a"/><path d="M-1 2.4 L1 2.4 L0 3.4Z" fill="#e98fb0"/></g><g transform="translate(36 38)"><path d="M-7 -2 L-6 -10 L-2 -5 L2 -5 L6 -10 L7 -2 Q8 6 0 7 Q-8 6 -7 -2Z" fill="#fbe3c4"/><circle cx="-2.6" cy="0" r="1" fill="#6f5a7a"/><circle cx="2.6" cy="0" r="1" fill="#6f5a7a"/><path d="M-1 2.4 L1 2.4 L0 3.4Z" fill="#e98fb0"/></g><circle cx="38" cy="10" r="1.6" fill="#fff"/><path d="M10 40c-1.5-2-4.5-.7-3 1.4l3 3 3-3c1.5-2.1-1.5-3.4-3-1.4z" fill="#fff" opacity=".85"/></svg>`)},
   {id: 'lunares', name: 'Lunares menta', bg: '#b8e6c4', ribbon: '#e98fb0', bow: '#f5b3c8',
     pat: svg(`<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle cx="7.5" cy="7.5" r="4" fill="#fff"/><circle cx="22.5" cy="22.5" r="4" fill="#fff"/></svg>`)},

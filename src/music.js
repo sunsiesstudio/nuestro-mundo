@@ -27,7 +27,7 @@ export function initMusic({openSheet, loadSong, saveSong, saveChoice}) {
     disc.classList.toggle('on', playing); disc.setAttribute('aria-label', playing ? 'Pausar música' : 'Poner música');
     label.textContent = choice ? nameOf(choice) : 'Música';
     $('#mNow').textContent = choice ? (playing ? 'Suena: ' : 'En pausa: ') + nameOf(choice) : 'Elige una canción para tu mundo.';
-    $('#mStop').hidden = !playing;
+    $('#mStop').hidden = true; const mp = $('#mPlay'); mp.hidden = !choice; mp.classList.toggle('on', playing); mp.setAttribute('aria-label', playing ? 'Pausar' : 'Poner música');
     document.querySelectorAll('#songs button').forEach(b => b.setAttribute('aria-pressed', !!(choice && choice.kind === 'song' && choice.id === b.dataset.id)));
     $('#mFileBtn').textContent = choice && choice.kind === 'file' ? 'Cambiar canción' : 'Elegir archivo';
   }
@@ -47,11 +47,12 @@ export function initMusic({openSheet, loadSong, saveSong, saveChoice}) {
     const art = document.createElement('span'); art.className = 'art'; art.style.background = `radial-gradient(circle at 50% 50%, #fffaf0 0 9%, transparent 10%), radial-gradient(circle at 30% 25%, ${s.a}, ${s.b})`;
     const t = document.createElement('span'); const n = document.createElement('b'); n.textContent = s.name; const m = document.createElement('small'); m.textContent = s.mood; t.append(n, m);
     b.append(art, t); box.append(b);
-    b.onclick = async () => { choice = {kind: 'song', id: s.id}; await play(); saveChoice && saveChoice(choice); };
+    b.onclick = async () => { if (playing && choice && choice.kind === 'song' && choice.id === s.id) { pause(); return; } choice = {kind: 'song', id: s.id}; await play(); saveChoice && saveChoice(choice); };
   }
   disc.onclick = () => { ui(); openSheet('#musicSheet'); };
   label.onclick = () => { ui(); openSheet('#musicSheet'); };
   $('#mStop').onclick = pause;
+  $('#mPlay').onclick = () => { if (playing) pause(); else play(); };
   $('#mFileBtn').onclick = () => $('#mFile').click();
   $('#mFile').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
