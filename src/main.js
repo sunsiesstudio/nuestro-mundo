@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042244';
-import {createFog} from './fog.js?v=202612042244';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042244';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042244';
+import {LAND} from './land.js?v=202612042248';
+import {createFog} from './fog.js?v=202612042248';
+import {citySets,buildLandmark} from './landmarks.js?v=202612042248';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042248';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042244';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042244';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042244';
+import {initMusic} from './music.js?v=202612042248';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042248';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042248';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -971,9 +971,17 @@ $('#aDelYes').onclick=async()=>{if(!cloudUser)return;const b=$('#aDelYes'),msg=$
   catch(e){msg.textContent=authError(e);b.disabled=false}};
 // Teclado del móvil: mide el hueco que queda y sube la hoja para que no tape lo que escribes.
 if(window.visualViewport){const vv=visualViewport,root=document.documentElement;
-  const fit=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);root.style.setProperty('--kb',(kb>60?kb:0)+'px');root.style.setProperty('--vvh',vv.height+'px')};
+  const fit=()=>{const kb=Math.max(0,innerHeight-vv.height-Math.max(0,vv.offsetTop));root.style.setProperty('--kb',(kb>60?kb:0)+'px');root.style.setProperty('--vvh',vv.height+'px')};
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
-document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('.sheet input,.sheet textarea'))return;setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),320)});
+// Con el teclado del móvil: la página no se mueve (iOS la empuja hacia arriba), la hoja se sube justo encima del teclado
+// y solo se desplaza el contenido de la hoja para que el campo quede a la vista.
+const pinPage=()=>{if(scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.body.scrollTop=0}};
+if(window.visualViewport)visualViewport.addEventListener('scroll',()=>{if(document.activeElement&&document.activeElement.matches('input,textarea'))pinPage()});
+window.addEventListener('scroll',pinPage,{passive:true});
+document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('.sheet input,.sheet textarea'))return;
+  const go=()=>{pinPage();const sh=el.closest('.vscroll')||el.closest('.sheet');if(!sh)return;const a=el.getBoundingClientRect(),b=sh.getBoundingClientRect();
+    const want=a.top-b.top-(b.height-a.height)/2;if(Math.abs(want)>8)sh.scrollBy({top:want,behavior:'smooth'})};
+  setTimeout(go,60);setTimeout(go,380)});
 
 (async()=>{
   const h=location.hash;

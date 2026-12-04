@@ -554,3 +554,7 @@ body:has(.sheet.show) .close-bar{opacity:0;pointer-events:none}
 #viewSheet .x.abs{z-index:3}
 
 #aInvite,#aResult{display:none!important}
+
+html,body{overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
+.sheet{transition:transform .34s cubic-bezier(.2,.85,.25,1),bottom .22s ease}
