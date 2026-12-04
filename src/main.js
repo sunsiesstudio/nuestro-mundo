@@ -734,19 +734,19 @@ const openRename=()=>{if(!canWrite)return;$('#nName').value=$('#titleTx').textCo
 $('#aRename').onclick=openRename;
 $('#nSave').onclick=async()=>{const t=$('#nName').value.trim().slice(0,60);if(!t)return;setTitle(t);closeSheets();saveMeta({title:t})};
 
-let editing=null,pending=null,viewing=null;
+let editing=null,pending=null,viewing=null,editCrop=null;
 const camIcon='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function setPick(src){const b=$('#pick');b.classList.toggle('has',!!src);b.innerHTML=src?'':camIcon+'Añadir la foto del recuerdo';
   if(src){const im=document.createElement('img');im.src=src;im.alt='';const c=document.createElement('span');c.className='chg';c.textContent='Cambiar foto';b.append(im,c)}}
-function openEdit(p,isNew){editing=p;pending=null;
+function openEdit(p,isNew){editing=p;pending=null;editCrop=null;
   $('#eTitle').textContent=isNew?'Nuevo lugar':'Editar lugar';$('#eSub').textContent=placeSub(p)||(isNew?'Ponle nombre a este rincón':'');
   $('#eName').value=p.name||'';$('#eDate').value=p.date||'';$('#eNote').value=p.note||'';$('#eStatus').textContent='';
-  $('#eSave').disabled=false;$('#eSave').textContent='Guardar';setPick(isNew?'':photoSrc(p));openSheet('#editSheet')}
+  $('#eSave').disabled=false;$('#eSave').textContent='Guardar';setPick(isNew?'':photoSrc(p));$('#eAdjust').hidden=!photoSrc(p)||isNew;openSheet('#editSheet')}
 $('#pick').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const url=URL.createObjectURL(f);const im=new Image();im.src=url;await im.decode();const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));
     const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    pending=c;setPick(c.toDataURL('image/jpeg',.8))}catch(err){$('#eStatus').textContent='No he podido leer esa imagen. Prueba con otra.'}};
+    pending=c;editCrop=null;setPick(c.toDataURL('image/jpeg',.8));$('#eAdjust').hidden=false}catch(err){$('#eStatus').textContent='No he podido leer esa imagen. Prueba con otra.'}};
 $('#eSave').onclick=async()=>{const p=editing;if(!p)return;const name=$('#eName').value.trim();if(!name){$('#eStatus').textContent='Ponle un nombre al lugar.';$('#eName').focus();return}
   const b=$('#eSave');b.disabled=true;b.textContent='Guardando…';$('#eStatus').textContent='';
   const out={...p,id:p.id||('p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,date:$('#eDate').value,note:$('#eNote').value.trim(),by:p.by||uid||'',byName:p.byName||myName()};
@@ -756,7 +756,7 @@ $('#eSave').onclick=async()=>{const p=editing;if(!p)return;const name=$('#eName'
       let done=false;if(coll&&assets){try{const blob=await new Promise(r=>pending.toBlob(r,'image/jpeg',.86));const a=await assets.upload(blob);if(out.photoId&&out.photoId!==a.id){try{await assets.delete(out.photoId)}catch(e){}}out.photoId=a.id;delete out.photoData;done=true}catch(e){}}
       if(!done){let c=pending;const s=Math.min(1,(coll?720:1200)/Math.max(c.width,c.height));if(s<1){const n=document.createElement('canvas');n.width=Math.round(c.width*s);n.height=Math.round(c.height*s);n.getContext('2d').drawImage(c,0,0,n.width,n.height);c=n}
         out.photoData=c.toDataURL('image/jpeg',.72);delete out.photoId}}
-    if(pending)delete out.crop;
+    if(pending)delete out.crop;if(editCrop)out.crop={...editCrop};
     await savePlace(out,newPhoto);selected=out.id;closeSheets();flyTo(out.lat,out.lon)}
   catch(e){b.disabled=false;b.textContent='Guardar';$('#eStatus').textContent=e&&e.code==='quota_exceeded'?'Se ha llenado el espacio de guardado.':e&&e.code==='no-world'?'No se ha podido abrir tu mundo. Recarga la página y vuelve a probar.':saveErr(e)}};
 function compress(c,max,limit){let q=.82,m=max,url='';for(let i=0;i<8;i++){const s=Math.min(1,m/Math.max(c.width,c.height));const n=document.createElement('canvas');n.width=Math.round(c.width*s);n.height=Math.round(c.height*s);n.getContext('2d').drawImage(c,0,0,n.width,n.height);url=n.toDataURL('image/jpeg',q);if(url.length<limit)break;q=Math.max(.5,q-.08);m=Math.round(m*.85)}return url}
@@ -789,7 +789,7 @@ function renderMon(p){const S=setFor(p),box=$('#vMon'),ch=$('#vMonChips');ch.rep
     b.onclick=async()=>{if(k===cur)return;p.mon=k;const pl=places.find(x=>x.id===p.id);if(pl&&pl!==p)pl.mon=k;renderMon(p);refresh();try{await savePlace(p)}catch(e){toast(saveErr(e),'err',0)}};ch.append(b)}}
 /* ---------- ajustar foto ---------- */
 let adj=null;
-async function openAdjust(p){const img=await loadImg(photoSrc(p));if(!img)return;adj={p,img,crop:{x:0,y:0,z:1,...(p.crop||{})},ptrs:new Map()};
+async function openAdjust(p,inEdit){const img=await loadImg(photoSrc(p));if(!img)return;adj={p,img,inEdit,crop:{x:0,y:0,z:1,...(p.crop||{})},ptrs:new Map()};
   $('#adjZoom').value=adj.crop.z;drawAdj();openSheet('#adjSheet')}
 function drawAdj(){if(!adj)return;const cv=$('#adjCv');drawFrame({...adj.p,crop:adj.crop},adj.img,cv);const f=cv._fit;if(f){adj.crop.x=Math.max(-f.mx,Math.min(f.mx,adj.crop.x));adj.crop.y=Math.max(-f.my,Math.min(f.my,adj.crop.y))}}
 {const cv=$('#adjCv');let last=null,dist0=0,z0=1;
@@ -804,9 +804,11 @@ function drawAdj(){if(!adj)return;const cv=$('#adjCv');drawFrame({...adj.p,crop:
   cv.addEventListener('wheel',e=>{if(!adj)return;e.preventDefault();adj.crop.z=Math.min(4,Math.max(1,adj.crop.z*(e.deltaY<0?1.06:1/1.06)));$('#adjZoom').value=adj.crop.z;drawAdj()},{passive:false})}
 $('#adjZoom').oninput=e=>{if(!adj)return;adj.crop.z=+e.target.value;drawAdj()};
 $('#adjReset').onclick=()=>{if(!adj)return;adj.crop={x:0,y:0,z:1};$('#adjZoom').value=1;drawAdj()};
-$('#adjSave').onclick=async()=>{if(!adj)return;const p=adj.p;p.crop={...adj.crop};const pl=places.find(x=>x.id===p.id);if(pl)pl.crop=p.crop;
+$('#adjSave').onclick=async()=>{if(!adj)return;if(adj.inEdit){editCrop={...adj.crop};adj=null;openSheet('#editSheet');return}const p=adj.p;p.crop={...adj.crop};const pl=places.find(x=>x.id===p.id);if(pl)pl.crop=p.crop;
   const b=$('#adjSave');b.disabled=true;try{await savePlace(p)}catch(e){toast(saveErr(e),'err',0)}b.disabled=false;adj=null;syncMarks();openView(p)};
 $('#vAdjust').onclick=()=>{if(viewing)openAdjust(viewing)};
+// Ajustar la foto se hace desde Editar
+$('#eAdjust').onclick=()=>{const e=editing;if(!e)return;const src=pending?pending.toDataURL('image/jpeg',.85):'';openAdjust(pending?{...e,photoUrl:'',photoId:'',photoData:src,crop:editCrop||undefined}:{...e,crop:editCrop||e.crop},true)};
 $('#vReroll').onclick=async()=>{const p=viewing;if(!p||!canWrite)return;p.frame=Math.random().toString(36).slice(2,8);
   const f=await frameFor(p);if(viewing===p)$('#vFrame').src=f.png;const pl=places.find(x=>x.id===p.id);if(pl)pl.frame=p.frame;syncMarks();
   try{await savePlace(p)}catch(e){toast(saveErr(e),'err',0)}};

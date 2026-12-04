@@ -79,6 +79,7 @@
     <div class="head"><h2 id="eTitle">Nuevo lugar</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub" id="eSub"></p>
   <button type="button" class="pick" id="pick"></button>
+  <button type="button" class="soft small eadj" id="eAdjust" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Ajustar la foto en el marco</button>
   <input type="file" id="file" accept="image/*" hidden>
   <label class="field"><span>Nombre</span><input type="text" id="eName" placeholder="Nombre del lugar"></label>
   <label class="field"><span>Cuándo fuiste</span><input type="date" id="eDate"></label>
@@ -91,7 +92,7 @@
   <div class="grab"></div>
   <button class="x abs" data-close aria-label="Cerrar">✕</button>
   <div class="vtop">
-    <div class="vframe"><img id="vFrame" alt=""><button class="fmove" id="vAdjust" aria-label="Mover la foto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></button><button class="fshuffle" id="vReroll" aria-label="Otro marco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button></div>
+    <div class="vframe"><img id="vFrame" alt=""><button id="vAdjust" hidden></button><button class="fshuffle" id="vReroll" aria-label="Otro marco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button></div>
     <div class="vinfo">
       <h2 id="vName"></h2>
       <p class="sub" id="vSub"></p>
