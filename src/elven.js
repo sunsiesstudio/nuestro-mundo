@@ -17,7 +17,7 @@ function halo(THREE, parent, x, y, z, s, color = '#ffe9b8', op = .8) {
 export const HEROES = new Set(['sagrada', 'eiffel', 'bigben', 'colosseo', 'alcala', 'giralda', 'brandenburg', 'windmill', 'belem', 'mosque', 'liberty', 'tokyotower',
   'empire', 'brooklyn', 'towerbridge', 'eye', 'arc', 'notredame', 'batllo', 'parkguell', 'palacio', 'cibeles', 'plazaespana', 'torreoro', 'stpeters', 'pantheon',
   'fernsehturm', 'reichstag', 'canal', 'rijks', 'cristorei', 'elevador', 'galata', 'bluemosque', 'skytree', 'pagoda',
-  'gironacat', 'onyar', 'peixateries', 'frauenkirche', 'rathaus', 'allianz', 'sukiennice', 'mariacki', 'wawel', 'pkin', 'zamek', 'zygmunt', 'oslopera', 'oslohall', 'holmenkollen', 'mantownhall', 'beetham', 'mancentral', 'liver', 'livcat', 'albertdock', 'radcliffe', 'tomtower', 'sighs', 'bhamlib', 'selfridges', 'oldjoe', 'fourviere', 'saintjean', 'crayon', 'tyn', 'charles', 'orloj', 'hemisferic', 'serranos', 'micalet', 'seupalma', 'bellver', 'jonquet', 'cadizcat', 'tavira', 'sansebastian']);
+  'gironacat', 'onyar', 'peixateries', 'frauenkirche', 'rathaus', 'allianz', 'sukiennice', 'mariacki', 'wawel', 'pkin', 'zamek', 'zygmunt', 'oslopera', 'oslohall', 'holmenkollen', 'mantownhall', 'beetham', 'mancentral', 'liver', 'livcat', 'albertdock', 'radcliffe', 'tomtower', 'sighs', 'bhamlib', 'selfridges', 'oldjoe', 'fourviere', 'saintjean', 'crayon', 'tyn', 'charles', 'orloj', 'hemisferic', 'serranos', 'micalet', 'seupalma', 'bellver', 'jonquet', 'cadizcat', 'tavira', 'sansebastian', 'alhambra', 'granadacat', 'generalife', 'mezquita', 'puenteromano', 'alcazarcor']);
 
 export function buildHero(k, THREE) {
   const g = new THREE.Group();
@@ -1049,9 +1049,76 @@ export function buildHero(k, THREE) {
       for (let i = 0; i < 5; i++) lantern(-.05 + i * .012, .004, .008);
       break;
     }
+    // ---------- Granada ----------
+    case 'alhambra': {
+      cone(.055, .012, '#9fd6a3', 0, 0, 0, 28);
+      const W = '#e9b896';
+      box(.07, .014, .024, W, 0, .01, 0);
+      for (let i = 0; i < 16; i++) box(.0026, .003, .0026, W, -.033 + i * .0044, .024, .012);
+      for (const [x, h] of [[-.034, .03], [-.012, .036], [.02, .028], [.036, .024]]) { box(.011, h, .011, W, x, .01, 0); for (let i = 0; i < 4; i++) box(.0024, .003, .0024, W, x - .0042 + (i % 2) * .0084, .01 + h, (i < 2 ? -.0042 : .0042)); add(new THREE.BoxGeometry(.0028, .006, .0004), P.lilac, x, .01 + h * .6, .0057, glowO('#bfa8ff')); }
+      box(.03, .01, .016, '#f6e6cc', .008, .01, -.02);
+      for (let i = 0; i < 7; i++) { const x = -.004 + i * .004; cyl(.0005, .0005, .007, '#fffaf0', x, .01, -.0115, 8); const a = add(new THREE.TorusGeometry(.0016, .0004, 4, 10, Math.PI), '#fffaf0', x + .002, .017, -.0115); void a; }
+      const pool = add(new THREE.BoxGeometry(.026, .0008, .006), '#8fd0e6', .008, .0104, -.024, {roughness: .08, metalness: .1}); void pool;
+      for (let i = 0; i < 6; i++) { const c = cyl(.0012, .0016, .009, '#2f6b4f', -.003 + i * .0044, .0104, -.0285, 8); void c; }
+      crystal(-.012, .056, 0, .0016, '#ffe7a8'); flag(-.034, .04, 0, P.rose);
+      ring(10, .05, (x, z, a, i) => sph(.003, i % 2 ? '#5fa77a' : '#7cc48f', x, .004, z));
+      break;
+    }
+    case 'granadacat': {
+      box(.05, .036, .03, '#f3e4c8', 0, 0, 0);
+      for (let i = 0; i < 3; i++) arch(-.014 + i * .014, 0, .0155, .011, .03, .002, '#fffaf0');
+      for (let i = 0; i < 4; i++) cyl(.0013, .0015, .034, '#fffaf0', -.021 + i * .014, 0, .0165, 10);
+      const ro = add(new THREE.CylinderGeometry(.0045, .0045, .0006, 24), '#c9b6ef', 0, .03, .0158, glowO('#d6c6ff')); ro.rotation.x = Math.PI / 2;
+      box(.052, .002, .032, gold, 0, .036, 0, goldO);
+      cyl(.012, .013, .008, '#f3e4c8', 0, .038, -.006, 16); dome(.012, '#a8b8d6', 0, .046, -.006); crystal(0, .062, -.006, .0014, '#ffe7a8');
+      box(.012, .05, .012, '#f3e4c8', -.03, 0, -.006); ring(4, .005, (x, z, a) => arch(-.03 + x, .05, -.006 + z, .004, .01, .001, '#fffaf0', -a + Math.PI / 2), Math.PI / 4); cone(.006, .01, P.slate, -.03, .06, -.006, 8);
+      ivy(.024, 0, .016, .002);
+      break;
+    }
+    case 'generalife': {
+      // patio de la Acequia: canal largo con surtidores, arcos y jardín
+      box(.07, .0016, .03, '#efe2c8', 0, 0, 0);
+      add(new THREE.BoxGeometry(.06, .0012, .005), '#8fd0e6', 0, .0016, 0, {roughness: .08, metalness: .1});
+      for (let i = 0; i < 14; i++) for (const z of [-.002, .002]) { const j = add(new THREE.CylinderGeometry(.00015, .0004, .006, 6), '#dff4ff', -.028 + i * .0043, .0046, z, glowO('#dff4ff')); j.rotation.x = z > 0 ? -.5 : .5; }
+      for (const z of [-.008, .008]) for (let i = 0; i < 12; i++) sph(.0022, i % 3 === 0 ? '#ffbfd3' : (i % 2 ? '#5fa77a' : '#7cc48f'), -.03 + i * .0055, .003, z);
+      for (const x of [-.034, .034]) { box(.008, .022, .03, '#f6e6cc', x, 0, 0); for (let i = 0; i < 5; i++) arch(x - Math.sign(x) * .0042, 0, -.012 + i * .006, .0045, .014, .0008, '#fffaf0', Math.PI / 2); ped(.008, .006, .03, '#e9b896', x, .022, 0); }
+      box(.009, .03, .009, '#f6e6cc', .034, .022, -.008); cone(.0055, .008, '#e9b896', .034, .052, -.008, 4).rotation.y = Math.PI / 4; crystal(.034, .064, -.008, .0012, '#ffe7a8');
+      for (let i = 0; i < 4; i++) cyl(.0016, .0024, .02, '#2f6b4f', -.02 + i * .013, 0, -.014, 8);
+      break;
+    }
+    // ---------- Córdoba ----------
+    case 'mezquita': {
+      box(.07, .016, .05, '#efd9b4', 0, 0, 0);
+      for (let i = 0; i < 9; i++) for (const z of [-.0252, .0252]) { const a = add(new THREE.TorusGeometry(.0028, .0011, 6, 14, Math.PI), i % 2 ? '#d9534f' : '#fbf4e8', -.032 + i * .008, .008, z); void a; box(.0012, .008, .0012, '#efd9b4', -.032 + i * .008 - .004, 0, z); }
+      for (let i = 0; i < 7; i++) add(new THREE.BoxGeometry(.004, .006, .0004), P.lilac, -.024 + i * .008, .012, .0254, glowO('#bfa8ff'));
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) cone(.004, .004, '#e9b896', -.025 + c * .01, .016, -.018 + r * .012, 4).rotation.y = Math.PI / 4;
+      box(.022, .016, .028, '#f3e4c8', .008, .016, 0); ped(.022, .008, .028, '#e9b896', .008, .032, 0); dome(.006, '#a8b8d6', .008, .04, 0); crystal(.008, .05, 0, .0012);
+      box(.012, .05, .012, '#efd9b4', -.03, 0, .03); for (let j = 0; j < 4; j++) add(new THREE.BoxGeometry(.003, .006, .0004), P.lilac, -.03, .01 + j * .01, .0362, glowO('#bfa8ff'));
+      box(.0094, .012, .0094, '#f3e4c8', -.03, .05, .03); dome(.004, gold, -.03, .062, .03, goldO); crystal(-.03, .07, .03, .0013, '#ffe7a8');
+      for (let i = 0; i < 6; i++) { const x = -.024 + i * .009; cyl(.0005, .0007, .005, '#8a6a4a', x, 0, .036, 6); sph(.0032, '#4f9f6a', x, .008, .036); for (let k = 0; k < 4; k++) sph(.0007, '#f5a83a', x + Math.cos(k * 1.6) * .0028, .008 + Math.sin(k * 2.1) * .002, .036 + Math.sin(k * 1.6) * .0028); }
+      break;
+    }
+    case 'puenteromano': {
+      add(new THREE.BoxGeometry(.11, .0012, .036), '#8fd0e6', 0, .0006, 0, {roughness: .08});
+      box(.09, .003, .008, '#e6d0a8', 0, .012, 0);
+      for (let i = 0; i < 8; i++) { const x = -.0385 + i * .011; const a = add(new THREE.TorusGeometry(.0042, .0018, 6, 16, Math.PI), '#e6d0a8', x, .004, 0); a.scale.z = 2.2; box(.0035, .006, .009, '#e6d0a8', x + .0055, 0, 0); cone(.0026, .004, '#e6d0a8', x + .0055, 0, .0055, 4); }
+      for (let i = 0; i < 6; i++) lantern(-.035 + i * .014, .0038, .007);
+      for (const z of [-.0038, .0038]) box(.09, .0016, .0006, '#e6d0a8', 0, .015, z);
+      box(.014, .03, .014, '#e6d0a8', .052, 0, 0); for (const z of [-.006, .006]) cyl(.0045, .0045, .028, '#e6d0a8', .052, 0, z, 12); for (let i = 0; i < 6; i++) box(.0024, .003, .0024, '#e6d0a8', .046 + (i % 3) * .006, .03, i < 3 ? -.006 : .006); flag(.052, .031, 0, P.rose);
+      box(.01, .02, .01, '#e6d0a8', -.05, 0, 0); arch(-.05, 0, 0, .006, .016, .011, '#fffaf0', Math.PI / 2); crystal(-.05, .028, 0, .0012, '#ffe7a8');
+      break;
+    }
+    case 'alcazarcor': {
+      box(.06, .02, .05, '#e9c89a', 0, 0, 0);
+      for (let i = 0; i < 14; i++) for (const z of [-.025, .025]) box(.0026, .003, .0026, '#e9c89a', -.028 + i * .0043, .02, z);
+      for (const [x, z, h, round] of [[-.03, -.025, .03, 0], [.03, -.025, .034, 1], [-.03, .025, .028, 1], [.03, .025, .03, 0]]) { if (round) cyl(.0065, .0065, h, '#e9c89a', x, 0, z, 14); else box(.012, h, .012, '#e9c89a', x, 0, z); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; box(.0022, .003, .0022, '#e9c89a', x + Math.cos(a) * .005, h, z + Math.sin(a) * .005); } flag(x, h, z, P.rose); }
+      add(new THREE.BoxGeometry(.04, .0008, .006), '#8fd0e6', 0, .0004, .034, {roughness: .08}); for (let i = 0; i < 8; i++) cyl(.0012, .0018, .012, '#2f6b4f', -.028 + i * .008, 0, .042, 8);
+      crystal(.03, .046, -.025, .0012, '#ffe7a8');
+      break;
+    }
   }
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  g.scale.setScalar(.8);
+  g.scale.setScalar(.56);
   return g;
 }
 

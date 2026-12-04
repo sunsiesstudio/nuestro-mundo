@@ -88,6 +88,8 @@ export const CITY_SETS = [
   {city: 'Praga', lat: 50.087, lon: 14.42, items: [['tyn', 'Iglesia de Týn'], ['charles', 'Puente de Carlos'], ['orloj', 'Reloj astronómico']]},
   {city: 'Valencia', lat: 39.47, lon: -0.376, items: [['hemisferic', 'Ciudad de las Artes'], ['serranos', 'Torres de Serranos'], ['micalet', 'Micalet']]},
   {city: 'Palma', lat: 39.57, lon: 2.65, items: [['seupalma', 'Catedral de Mallorca'], ['bellver', 'Castillo de Bellver'], ['jonquet', 'Molinos del Jonquet']]},
+  {city: 'Granada', lat: 37.188, lon: -3.606, items: [['alhambra', 'Alhambra'], ['granadacat', 'Catedral de Granada'], ['generalife', 'Generalife']]},
+  {city: 'Córdoba', lat: 37.891, lon: -4.779, items: [['mezquita', 'Mezquita-Catedral'], ['puenteromano', 'Puente Romano'], ['alcazarcor', 'Alcázar de los Reyes Cristianos']]},
   {city: 'Cádiz', lat: 36.53, lon: -6.29, items: [['cadizcat', 'Catedral de Cádiz'], ['tavira', 'Torre Tavira'], ['sansebastian', 'Castillo de San Sebastián']]},
 ];
 // Tres monumentos para elegir por ciudad; el primero sale por defecto.

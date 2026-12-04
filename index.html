@@ -14,7 +14,7 @@
 <div id="boot">Despertando el mundo…</div>
 
 <header class="top">
-  <button id="title" aria-label="Cambiar el nombre"><span id="titleTx">Nuestro mundo</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+  <h1 id="title"><span id="titleTx">Nuestro mundo</span></h1>
   <div class="chips"><span class="chip" id="stats">0 lugares · 0 países</span><span class="chip dim" id="sync" hidden></span></div>
 </header>
 
@@ -45,7 +45,7 @@
 <div class="place-banner" id="placeBanner">Toca el lugar exacto <button id="cancelPlace">Cancelar</button></div>
 
 <nav class="dock">
-  <div class="empty" id="empty" hidden>Añade tu primer lugar y su foto flotará encima.</div>
+  <div class="empty paper" id="empty" hidden><b>Vuestro mundo está listo</b>Ya podéis empezar a añadir los lugares que habéis compartido.<button class="x" id="emptyX" aria-label="Cerrar">✕</button></div>
   <div class="bar">
     <button class="add" id="addBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Añadir lugar</button>
     <button class="mem" id="listBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="m5 16 4-4 3 3 3-4 4 5"/></svg><span class="memtx">Recuerdos</span> <b id="count">0</b></button>
@@ -85,21 +85,26 @@
   <div class="actions"><button class="ghost" data-close>Cancelar</button><button class="primary" id="eSave">Guardar</button></div>
 </section>
 
-<section class="sheet view" id="viewSheet" aria-label="Recuerdo">
-  <div class="grab"></div>
-  <button class="x abs" data-close aria-label="Cerrar">✕</button>
+<section class="sheet view full mob" id="viewSheet" aria-label="Recuerdo">
+  <div class="head sticky vhead"><button class="back" data-close aria-label="Volver">‹ Volver</button><span class="vhname" id="vHeadName"></span><button class="ghost small" id="vEdit">Editar</button></div>
   <div class="vtop">
     <div class="vframe"><img id="vFrame" alt=""></div>
-    <div class="vtools"><button class="reroll" id="vReroll" aria-label="Otro marco al azar" title="Otro marco"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><button class="adjust" id="vAdjust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Ajustar foto</button></div>
     <div class="vinfo">
       <h2 id="vName"></h2>
       <p class="sub" id="vSub"></p>
       <div class="meta" id="vMeta"></div>
     </div>
   </div>
+  <button class="primary wide vgo" id="vClose">Ver la ciudad de cerca</button>
   <p class="note" id="vNote"></p>
-  <div class="monpick" id="vMon" hidden><h3>Monumento</h3><div class="chips" id="vMonChips"></div></div>
-  <div class="actions" id="vActions"><button class="ghost" id="vClose">Ver de cerca</button><button class="primary" id="vEdit">Editar</button></div>
+  <div class="vsec">
+    <h3>El marco</h3>
+    <div class="vtools">
+      <button class="tool" id="vReroll"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Otro marco</button>
+      <button class="tool" id="vAdjust"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Mover la foto</button>
+    </div>
+  </div>
+  <div class="vsec monpick" id="vMon" hidden><h3>El monumento de la ciudad</h3><div class="chips" id="vMonChips"></div></div>
   <button class="danger" id="vDel">Quitar este lugar</button>
 </section>
 
@@ -149,6 +154,7 @@
   <div class="head"><h2>Cuenta</h2><button class="x" data-close aria-label="Cerrar">✕</button></div>
   <p class="sub" id="aWho"></p>
   <div class="opt"><h3>Invitar a tu mundo</h3><p>Crea un enlace para que otra persona entre con su cuenta y pueda añadir lugares y fotos contigo.</p><button class="small soft" id="aInvite">Crear enlace de invitación</button><div id="aResult"></div></div>
+  <div class="opt"><h3>Nombre del mundo</h3><p id="aWorldName"></p><button class="small soft" id="aRename">Cambiar el nombre</button></div>
   <div class="acctBtns">
     <button class="ghost wide" id="aOut">Cerrar sesión</button>
     <button class="danger" id="aDel">Borrar cuenta</button>
