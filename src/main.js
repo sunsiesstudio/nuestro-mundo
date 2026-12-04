@@ -275,7 +275,7 @@ function buildPlace(p){
   const n=ll2v(p.lat,p.lon).normalize(),c=n.clone().multiplyScalar(surf(n).r),q=new THREE.Quaternion().setFromUnitVectors(up,n),qi=q.clone().invert();
   const outer=new THREE.Group();outer.position.copy(c);outer.quaternion.copy(q);const inner=new THREE.Group();inner.quaternion.copy(qi);inner.position.copy(c.clone().negate().applyQuaternion(qi));outer.add(inner);
   B={balc:[],trenc:[],wt:[],rt:[],rr:[],rb:[],house:[],roof:[],gable:[],mansard:[],block:[],cap:[],tower:[],collar:[],band:[],tip:[],dome:[],chim:[]};pave=null;glows=[];const before=centers.length;const tier=tierFor(p);rnd2=mulb(hash(p.id+'town'));
-  const room=roomFor(p);const S=setFor(p),lms=S&&p.mon!=='none'?layoutSet(S,p):[];
+  const room=roomFor(p);const S=setFor(p),lms=S?layoutSet(S,p):[];
   if(lms.length){const ext=Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr));const f=Math.max(.6,Math.min(1,(room-.008)/ext));
     if(f<1){const c0=ll2v(S.lat,S.lon).normalize();for(const l of lms){l.x*=f;l.y*=f;l.fr*=f;l.g.scale.multiplyScalar(f);l.n=offs(c0,l.x,l.y)}}}
   townMaxSp=Math.max(.03,room,lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.025:0);townAvoid=lms.length?lms:null;townSty=(S&&STY[CITY_STY[S.city]])||STY[SCC[p.cc]]||STY.elf;townMonH=lms.length?Math.max(...lms.map(l=>{lmBox.setFromObject(l.g);lmBox.getSize(lmSize);return lmSize.y})):1;townMinSp=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.016:0;  town(n,tier);if(!SHOW_TOWN){for(const k in B)B[k]=[];pave=null;glows.length=0;centers.length=before}townAvoid=null;townMinSp=0;townMaxSp=1;townSty=STY.elf;const myCenters=centers.splice(before);
@@ -759,8 +759,8 @@ function heroThumb(k){if(thumbs.has(k))return thumbs.get(k);try{if(!thumbR){thum
   g.traverse(o=>{if(o.geometry)o.geometry.dispose()});thumbs.set(k,url);return url}catch(e){return ''}}
 const treeIcon='<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="24" cy="30" r="13" fill="#7fd39a"/><circle cx="40" cy="26" r="15" fill="#5cc97e"/><circle cx="34" cy="38" r="12" fill="#8ee39a"/><rect x="31" y="42" width="4" height="14" rx="2" fill="#c9a98a"/><circle cx="22" cy="26" r="2.4" fill="#ffbfd3"/><circle cx="44" cy="22" r="2.4" fill="#ffe08a"/></svg>';
 function renderMon(p){const S=setFor(p),box=$('#vMon'),ch=$('#vMonChips');ch.replaceChildren();if(!S||S.items.length<2){box.hidden=true;return}box.hidden=false;
-  const cur=p.mon==='none'?'none':monFor(p,S)[0];
-  for(const [k,name] of [...S.items.slice(0,3),['none','Solo árboles']]){const b=document.createElement('button');b.className='moncard';b.setAttribute('aria-pressed',k===cur);b.disabled=!canWrite;
+  const cur=monFor(p,S)[0];
+  for(const [k,name] of S.items.slice(0,3)){const b=document.createElement('button');b.className='moncard';b.setAttribute('aria-pressed',k===cur);b.disabled=!canWrite;
     if(k==='none'){const ic=document.createElement('span');ic.className='ic';ic.innerHTML=treeIcon;b.append(ic)}else{const im=document.createElement('img');im.alt='';im.src=heroThumb(k);b.append(im)}
     b.append(document.createTextNode(name));
     b.onclick=async()=>{if(k===cur)return;p.mon=k;const pl=places.find(x=>x.id===p.id);if(pl&&pl!==p)pl.mon=k;renderMon(p);refresh();try{await savePlace(p)}catch(e){toast(saveErr(e),'err',0)}};ch.append(b)}}
