@@ -89,22 +89,24 @@
 
 <section class="sheet view" id="viewSheet" aria-label="Recuerdo">
   <div class="grab"></div>
-  <div class="head vhead"><button class="ghost small" id="vEdit">Editar</button><span class="vhname" id="vHeadName"></span><button class="x" data-close aria-label="Cerrar">✕</button></div>
+  <button class="x abs" data-close aria-label="Cerrar">✕</button>
   <div class="vtop">
-    <div class="vframe"><img id="vFrame" alt="">
-      <div class="ftools">
-        <button class="ftool" id="vReroll" aria-label="Otro marco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Marco</span></button>
-        <button class="ftool" id="vAdjust" aria-label="Mover la foto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg><span>Foto</span></button>
-        <button class="ftool" id="vMonBtn" aria-label="Monumento" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5H9zM8 7h8v13H8zM4 20h16M11 11h2v3h-2z"/></svg><span>Ciudad</span></button>
-      </div></div>
+    <div class="vframe"><img id="vFrame" alt=""></div>
     <div class="vinfo">
       <h2 id="vName"></h2>
       <p class="sub" id="vSub"></p>
       <div class="meta" id="vMeta"></div>
     </div>
   </div>
+  <div class="actrow">
+    <button class="act" id="vEdit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Editar</span></button>
+    <button class="act" id="vReroll" aria-label="Otro marco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Otro marco</span></button>
+    <button class="act" id="vAdjust" aria-label="Mover la foto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg><span>Mover foto</span></button>
+    <button class="act" id="vMonBtn" aria-label="Monumento" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5H9zM8 7h8v13H8zM4 20h16M11 11h2v3h-2z"/></svg><span>Monumento</span></button>
+  </div>
   <button class="primary wide vgo" id="vClose" hidden>Ver la ciudad de cerca</button>
   <p class="note" id="vNote"></p>
+  <span id="vHeadName" hidden></span>
   <button class="danger" id="vDel">Quitar este lugar</button>
 </section>
 

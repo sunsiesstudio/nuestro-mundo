@@ -1118,7 +1118,7 @@ export function buildHero(k, THREE) {
     }
   }
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  g.scale.setScalar(.56);
+  g.scale.setScalar(.42);
   return g;
 }
 

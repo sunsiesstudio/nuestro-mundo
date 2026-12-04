@@ -257,9 +257,11 @@ const tipMat=new THREE.PointsMaterial({map:GLOW,size:.026,transparent:true,depth
 function tierFor(p){const n=ll2v(p.lat,p.lon).normalize();let best=0;for(const [la,lo,t] of CITIES){if(ll2v(la,lo).normalize().distanceTo(n)<.02)best=Math.max(best,t)}return best}
 function setFor(p){const n=ll2v(p.lat,p.lon).normalize();let best=null,bd=1e9;for(const S of SETS){const d=ll2v(S.lat,S.lon).normalize().distanceTo(n);if(d<S.r&&d<bd){bd=d;best=S}}return best}
 const lmBox=new THREE.Box3(),lmSize=new THREE.Vector3();
+// Caja solo de las piezas sólidas (sin los halos de luz), para que las casas se peguen de verdad al monumento
+function solidBox(g,box){box.makeEmpty();g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);box.union(b)}});return box}
 function monFor(p,S){return S.items.find(it=>it[0]===p.mon)||S.items[0]}
 function layoutSet(S,p){const c=ll2v(S.lat,S.lon).normalize();const r=mulb(hash(S.city));const placed=[];
-  for(const [key,name] of [monFor(p,S)]){const g=HEROES.has(key)?buildHero(key,THREE):elvenBase(key,buildLandmark(key,THREE),THREE);g.scale.multiplyScalar(.72);lmBox.setFromObject(g);lmBox.getSize(lmSize);const fr=Math.max(lmSize.x,lmSize.z)/2+.004;
+  for(const [key,name] of [monFor(p,S)]){const g=HEROES.has(key)?buildHero(key,THREE):elvenBase(key,buildLandmark(key,THREE),THREE);g.scale.multiplyScalar(.72);solidBox(g,lmBox);lmBox.getSize(lmSize);const fr=Math.max(lmSize.x,lmSize.z)/2+.004;
     let pos=null;
     if(!placed.length)pos={x:0,y:0};
     else for(let ring=1;ring<40&&!pos;ring++){const rad=ring*.008;const a0=r()*6.283;for(let t=0;t<12;t++){const a=a0+t/12*6.283;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;
@@ -280,7 +282,7 @@ function buildPlace(p){
     if(f<1){const c0=ll2v(S.lat,S.lon).normalize();for(const l of lms){l.x*=f;l.y*=f;l.fr*=f;l.g.scale.multiplyScalar(f);l.n=offs(c0,l.x,l.y)}}}
   townMaxSp=Math.max(.03,room,lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.025:0);townAvoid=lms.length?lms:null;townSty=(S&&STY[CITY_STY[S.city]])||STY[SCC[p.cc]]||STY.elf;townMonH=lms.length?Math.max(...lms.map(l=>{lmBox.setFromObject(l.g);lmBox.getSize(lmSize);return lmSize.y})):1;townMinSp=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr))+.016:0;  const stHere=townSty;town(n,tier);if(!SHOW_TOWN){for(const k in B)B[k]=[];pave=null;glows.length=0;centers.length=before;
     // seis casas y edificios de la zona alrededor del monumento, y nada más
-    const ext0=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr)):0,rad=ext0+.0065,rq=mulb(hash(p.id+'h')),a0=rq()*6.28,rc0=pick(stHere.roofs,rq);
+    const ext0=lms.length?Math.max(...lms.map(l=>Math.hypot(l.x,l.y)+l.fr-.004)):0,rad=ext0*.92+.0042,rq=mulb(hash(p.id+'h')),a0=rq()*6.28,rc0=pick(stHere.roofs,rq);
     for(let i=0;i<6;i++){const a=a0+i/6*Math.PI*2,d=offs(n,Math.cos(a)*rad,Math.sin(a)*rad);if(surf(d).r<WATER+.0012)continue;const yaw=-a+Math.PI/2,s2=.95+rq()*.2,wc=pick(stHere.walls,rq);
       if(i%2===0){put(B.house,d,s2,yaw,{c:wc});if(stHere.roof==='flat')B.cap.push({p:d.clone().multiplyScalar(Math.max(surf(d).r,WATER)+.015*s2),n:d,s:s2*2.2,yaw,c:pick(stHere.caps,rq)});else put(stHere.roof==='gable'?B.gable:stHere.roof==='mansard'?B.mansard:B.roof,d,s2,yaw,{c:rc0})}
       else{const floors=3+Math.round(rq()),h=floors*.0045;const o=put(B.block,d,s2*2.3,yaw,{h,c:wc});roofOn(d,o.r,h,s2,yaw,stHere,rc0,floors)}}}
