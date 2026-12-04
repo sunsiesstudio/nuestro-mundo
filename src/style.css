@@ -535,3 +535,13 @@ button:active:not(:disabled),.chips button:active,.tool:active{transform:scale(.
 #eNote{min-height:190px;field-sizing:content;max-height:50vh}
 
 #viewSheet .vtop{padding-top:26px}
+/* la ficha no hace scroll entera: solo la nota, si es muy larga */
+#viewSheet{overflow:hidden!important;display:flex;flex-direction:column}
+#viewSheet>*{flex:none}
+#viewSheet #vNote{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+#viewSheet #vNote::-webkit-scrollbar{display:none}
+.sheet{scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
+
+body:has(.sheet.show) .close-bar{opacity:0;pointer-events:none}
+.close-bar{transition:opacity .25s}
+#viewSheet .x.abs{top:22px!important;right:22px!important}

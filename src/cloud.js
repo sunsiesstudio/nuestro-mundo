@@ -6,7 +6,7 @@
 //   worlds/{wid}/photos/{pid}      { data: dataURL JPEG comprimido }
 //   worlds/{wid}/gifts/{gid}       { paper, to, from, msg, created }
 //   invites/{code}                 { worldId, by }
-import {FIREBASE_CONFIG} from './firebase-config.js?v=202612041933';
+import {FIREBASE_CONFIG} from './firebase-config.js?v=202612041942';
 
 const V = '10.12.5';
 const CDN = `https://www.gstatic.com/firebasejs/${V}/`;

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612041933';
-import {createFog} from './fog.js?v=202612041933';
-import {citySets,buildLandmark} from './landmarks.js?v=202612041933';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041933';
+import {LAND} from './land.js?v=202612041942';
+import {createFog} from './fog.js?v=202612041942';
+import {citySets,buildLandmark} from './landmarks.js?v=202612041942';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041942';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612041933';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041933';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041933';
+import {initMusic} from './music.js?v=202612041942';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041942';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041942';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -541,7 +541,7 @@ function layoutMarks(){if(closeMode)return;const H=wrap.clientHeight,W=wrap.clie
     const a=m.line.geometry.attributes.position;a.setXYZ(1,m.spr.position.x,m.spr.position.y,m.spr.position.z);a.needsUpdate=true}}
 
 /* ---------- loop ---------- */
-let selected=null,fly=null,fit=6,giftLift=0,giftLiftNow=0;const clock=new THREE.Clock();
+let voX=0,voY=0;let selected=null,fly=null,fit=6,giftLift=0,giftLiftNow=0;const clock=new THREE.Clock();
 function size(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   fit=Math.max(4.4,1.3/Math.tan(Math.atan(Math.tan(19*D)*camera.aspect)));controls.maxDistance=fit*1.7;if(!size.done){camera.position.setLength(fit);size.done=1}}
 new ResizeObserver(size).observe(wrap);size();
@@ -569,6 +569,9 @@ renderer.setAnimationLoop(()=>{
     m.g.visible=!closeMode;const k=id===selected?1.3:1;const fade=closeMode?0:Math.min(1,Math.max(0,(m.n.dot(camDir)+.05)*4))*ss(1.27,1.42,camera.position.length());m.spr.material.opacity=fade;m.spr.visible=fade>0;
     const zf=Math.min(1,Math.max(.6,(camera.position.length()-1)/2.4));const s=m.spr.scale.x+(.16*k*zf-m.spr.scale.x)*.15;m.spr.scale.set(s,s*FH/FW,1)}
   layoutMarks();
+  {const vs=closeMode&&$('#viewSheet').classList.contains('show');const W=wrap.clientWidth,H=wrap.clientHeight,side=W>760;
+   const tx=vs&&side?W*.2:0,ty=vs&&!side?H*.24:0;voX+=(tx-voX)*.08;voY+=(ty-voY)*.08;
+   if(Math.abs(voX)+Math.abs(voY)>.5)camera.setViewOffset(W,H,voX,voY,W,H);else if(camera.view&&camera.view.enabled)camera.clearViewOffset()}
   renderer.render(scene,camera)});
 requestAnimationFrame(()=>{$('#boot').style.opacity=0});
 /* ---------- ver de cerca ---------- */
@@ -599,6 +602,7 @@ function exitClose(instant){if(!closeMode)return;if(fine){scene.remove(fine);fin
   const to=n.clone().multiplyScalar(Math.max(2.6,fit*.6));const done=()=>{camera.up.set(0,1,0);controls.enabled=true;controls.update()};
   if(instant){camera.position.copy(to);camera.up.set(0,1,0);camera.lookAt(0,0,0);done();return}
   tween={from:camera.position.clone(),to,lookFrom:lc,lookTo:new THREE.Vector3(),upFrom:camera.up.clone(),upTo:new THREE.Vector3(0,1,0),t0:performance.now(),ms:reduce?1:1400,done}}
+function goPlace(p){selected=p.id;if(!closeMode||closeMode.p.id!==p.id)enterClose(p);openView(p)}
 function flyTo(lat,lon){if(closeMode)exitClose(true);controls.autoRotate=false;const d0=camera.position.length();
   fly={from:camera.position.clone().normalize(),to:ll2v(lat-6,lon).normalize(),d0,d1:1.24,t0:performance.now(),ms:reduce?1:1200}}
 
@@ -610,9 +614,9 @@ renderer.domElement.addEventListener('pointerup',e=>{
   const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
   if(tween)return;
   if(!placing){const mh=ray.intersectObjects([...placeVis.values()].filter(v=>v.outer.visible).flatMap(v=>v.lms.map(l=>l.g)),true).find(h=>h.object.userData.pid);
-    if(mh){const p=places.find(x=>x.id===mh.object.userData.pid);if(p){selected=p.id;flyTo(p.lat,p.lon);openView(p);return}}}
+    if(mh){const p=places.find(x=>x.id===mh.object.userData.pid);if(p){goPlace(p);return}}}
   if(closeMode)return;
-  if(!placing){const h=ray.intersectObjects(frameHits.filter(s=>s.visible),false)[0];if(h){const p=places.find(x=>x.id===h.object.userData.id);if(p){selected=p.id;flyTo(p.lat,p.lon);openView(p)}return}
+  if(!placing){const h=ray.intersectObjects(frameHits.filter(s=>s.visible),false)[0];if(h){const p=places.find(x=>x.id===h.object.userData.id);if(p){goPlace(p)}return}
     const now=performance.now(),dbl=now-lastTap<380;lastTap=now;if(!dbl)return;
     const g=ray.intersectObjects(globeHits,false)[0];if(!g)return;const n=g.point.clone().normalize();let best=null,bd=1e9;
     for(const [id,v] of placeVis){const a=v.n.angleTo(n);if(a<v.hole.target*.8&&a<bd){bd=a;best=id}}
@@ -863,7 +867,7 @@ async function renderGrid(){const gd=$('#grid');gd.replaceChildren();$('#lSub').
   if(!sorted.length){const d=document.createElement('p');d.className='none';d.textContent='Todavía no hay recuerdos. Añade tu primer lugar y aparecerá aquí con su marco.';gd.append(d);return}
   for(const p of sorted){const b=document.createElement('button'),im=document.createElement('img'),bb=document.createElement('b'),sm=document.createElement('small');
     im.alt='';b.setAttribute('aria-label',esName(p.name));sm.textContent=fmtDate(p.date)||country(p.cc);b.append(im,sm);gd.append(b);
-    b.onclick=()=>{selected=p.id;flyTo(p.lat,p.lon);openView(p)};frameFor(p).then(f=>{im.src=f.png})}}
+    b.onclick=()=>goPlace(p);frameFor(p).then(f=>{im.src=f.png})}}
 function statsText(){const n=places.length,c=new Set(places.map(p=>p.cc).filter(Boolean)).size;return`${n} ${n===1?'lugar':'lugares'} · ${c} ${c===1?'país':'países'}`}
 // Aviso del mundo vacío: solo cuando de verdad no hay lugares (no mientras cargan) y nunca al abrir un regalo.
 let emptyT=0,emptyClosed=false;function updEmpty(){clearTimeout(emptyT);const el=$('#empty');if(places.length>0||!canWrite||giftView||emptyClosed){el.hidden=true;return}emptyT=setTimeout(()=>{el.hidden=!(revealReady&&places.length===0&&canWrite&&!giftView&&!emptyClosed)},1800)}
