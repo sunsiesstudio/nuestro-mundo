@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js';
-import {createFog} from './fog.js';
-import {citySets,buildLandmark} from './landmarks.js';
-import {HEROES,buildHero,elvenBase} from './elven.js';
+import {LAND} from './land.js?v=202612041924';
+import {createFog} from './fog.js?v=202612041924';
+import {citySets,buildLandmark} from './landmarks.js?v=202612041924';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612041924';
 const SETS=citySets();
-import {initMusic} from './music.js';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js';
+import {initMusic} from './music.js?v=202612041924';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612041924';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612041924';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
