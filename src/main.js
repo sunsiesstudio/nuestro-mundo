@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612050903';
-import {createFog} from './fog.js?v=202612050903';
-import {citySets,buildLandmark} from './landmarks.js?v=202612050903';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050903';
+import {LAND} from './land.js?v=202612050908';
+import {createFog} from './fog.js?v=202612050908';
+import {citySets,buildLandmark} from './landmarks.js?v=202612050908';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050908';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612050903';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050903';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050903';
+import {initMusic} from './music.js?v=202612050908';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050908';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050908';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -941,9 +941,12 @@ const giftData=()=>({paper:giftPaper,to:$('#gTo').value.trim().slice(0,60),from:
 // el regalo se guarda como borrador mientras lo preparas, así no se pierde si cierras
 const saveGiftDraft=()=>{try{localStorage.setItem('nm-gift-draft',JSON.stringify(giftData()))}catch(e){}};
 for(const id of ['#gTo','#gFrom','#gMsg'])$(id).addEventListener('input',saveGiftDraft);$('#papers').addEventListener('click',()=>setTimeout(saveGiftDraft,0));
-// vista previa: se puede cerrar con la X o con "Volver a editar" y vuelves al regalo tal cual lo dejaste
+// vista previa: la X vuelve a editar; al final, guardar como borrador o mandarlo ya
+$('#gDraft').onclick=()=>{saveGiftDraft();closeSheets();toast('Borrador guardado')};
 $('#gTry').onclick=async()=>{saveGiftDraft();document.querySelectorAll('.sheet.show').forEach(x=>x.classList.remove('show'));$('#veil')&&$('#veil').classList.remove('show');
-  await playGift(giftData(),{preview:true});openSheet('#giftSheet')};
+  const act=await playGift(giftData(),{preview:true});
+  if(act==='draft'){saveGiftDraft();toast('Borrador guardado');return}
+  openSheet('#giftSheet');if(act==='send')$('#gMake').click()};
 $('#gMake').onclick=async()=>{const g=giftData();const btn=$('#gMake');btn.disabled=true;const res=$('#gResult');res.replaceChildren();
   try{
     if(cloud){$('#gStatus').textContent='Envolviendo…';const id=await cloud.makeGift(g);let inv='';try{inv=await cloud.invite()}catch(e){}worldMeta.gift=g;try{localStorage.removeItem('nm-gift-draft')}catch(e){}$('#gStatus').textContent='';showLink(res,location.origin+location.pathname+'#regalo='+id+(inv?'.'+inv:''),'Te he hecho un regalo')}

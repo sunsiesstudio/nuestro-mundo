@@ -65,7 +65,9 @@ export function playGift({paper, to, from, msg}, {onOpen, preview} = {}) {
   el('p', 'l-msg', letter, msg || 'Un mundo con todos nuestros lugares.');
   if (from) el('p', 'l-from', letter, `De ${from}`);
   el('div', 'env-back', env); el('div', 'env-front', env); el('div', 'env-flap', env);
-  const go = el('button', 'gift-go', stage, preview ? 'Volver a editar' : 'Ver nuestro mundo'); go.hidden = true;
+  const go = el('button', 'gift-go', stage, preview ? 'Mandar ya' : 'Ver nuestro mundo'); go.hidden = true;
+  let draftB = null;
+  if (preview) { draftB = el('button', 'gift-draft', stage, 'Guardar borrador'); draftB.hidden = true; }
   let closeX = null;
   if (preview) { el('p', 'gift-prev', ov, 'Vista previa'); closeX = el('button', 'gift-x', ov, '✕'); closeX.setAttribute('aria-label', 'Cerrar la vista previa'); }
   return new Promise(resolve => {
@@ -83,11 +85,11 @@ export function playGift({paper, to, from, msg}, {onOpen, preview} = {}) {
       }, reduce ? 0 : 520);
       setTimeout(() => { wrap.classList.add('gone'); env.hidden = false; requestAnimationFrame(() => env.classList.add('in')); ov.classList.add('see'); if (onOpen) onOpen(); }, reduce ? 50 : 1500);
       setTimeout(() => env.classList.add('open'), reduce ? 100 : 2150);
-      setTimeout(() => { go.hidden = false; requestAnimationFrame(() => go.classList.add('in')); }, reduce ? 150 : 2900);
+      setTimeout(() => { go.hidden = false; if (draftB) draftB.hidden = false; requestAnimationFrame(() => { go.classList.add('in'); if (draftB) draftB.classList.add('in'); }); }, reduce ? 150 : 2900);
     };
     wrap.onclick = open; wrap.tabIndex = 0; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'Abrir el regalo');
     wrap.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') open(); };
-    const done = () => { ov.classList.add('out'); document.body.classList.remove('gifting'); setTimeout(() => ov.remove(), 700); resolve(); };
-    go.onclick = done; if (closeX) closeX.onclick = done;
+    const done = (act) => { ov.classList.add('out'); document.body.classList.remove('gifting'); setTimeout(() => ov.remove(), 700); resolve(act); };
+    go.onclick = () => done(preview ? 'send' : 'go'); if (closeX) closeX.onclick = () => done('edit'); if (draftB) draftB.onclick = () => done('draft');
   });
 }
