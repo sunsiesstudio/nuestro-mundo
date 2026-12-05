@@ -47,7 +47,7 @@ export function giftBox(paper, parent) {
   return box;
 }
 
-export function playGift({paper, to, from, msg}, {onOpen} = {}) {
+export function playGift({paper, to, from, msg}, {onOpen, preview} = {}) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const p = paperById(paper);
   const ov = el('div', 'gift-ov', document.body);
@@ -65,7 +65,9 @@ export function playGift({paper, to, from, msg}, {onOpen} = {}) {
   el('p', 'l-msg', letter, msg || 'Un mundo con todos nuestros lugares.');
   if (from) el('p', 'l-from', letter, `De ${from}`);
   el('div', 'env-back', env); el('div', 'env-front', env); el('div', 'env-flap', env);
-  const go = el('button', 'gift-go', stage, 'Ver nuestro mundo'); go.hidden = true;
+  const go = el('button', 'gift-go', stage, preview ? 'Volver a editar' : 'Ver nuestro mundo'); go.hidden = true;
+  let closeX = null;
+  if (preview) { el('p', 'gift-prev', ov, 'Vista previa'); closeX = el('button', 'gift-x', ov, '✕'); closeX.setAttribute('aria-label', 'Cerrar la vista previa'); }
   return new Promise(resolve => {
     let opened = false;
     const open = () => {
@@ -85,6 +87,7 @@ export function playGift({paper, to, from, msg}, {onOpen} = {}) {
     };
     wrap.onclick = open; wrap.tabIndex = 0; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'Abrir el regalo');
     wrap.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') open(); };
-    go.onclick = () => { ov.classList.add('out'); document.body.classList.remove('gifting'); setTimeout(() => ov.remove(), 700); resolve(); };
+    const done = () => { ov.classList.add('out'); document.body.classList.remove('gifting'); setTimeout(() => ov.remove(), 700); resolve(); };
+    go.onclick = done; if (closeX) closeX.onclick = done;
   });
 }

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612050901';
-import {createFog} from './fog.js?v=202612050901';
-import {citySets,buildLandmark} from './landmarks.js?v=202612050901';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050901';
+import {LAND} from './land.js?v=202612050903';
+import {createFog} from './fog.js?v=202612050903';
+import {citySets,buildLandmark} from './landmarks.js?v=202612050903';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050903';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612050901';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050901';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050901';
+import {initMusic} from './music.js?v=202612050903';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050903';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050903';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -936,12 +936,17 @@ async function thumb(src){const im=await loadImg(src);if(!im)return'';const s=Ma
 function renderPapers(){const box=$('#papers');box.replaceChildren();for(const p of PAPERS){const b=document.createElement('button'),sw=document.createElement('span'),t=document.createElement('span');
   sw.className='sw';sw.setAttribute('style',paperStyle(p));b.title=p.name;b.setAttribute('aria-label',p.name);sw.style.setProperty('--rib',p.ribbon);t.textContent=p.name;b.append(sw,t);b.setAttribute('aria-pressed',p.id===giftPaper);b.onclick=()=>{giftPaper=p.id;renderPapers()};box.append(b)}
   const pv=$('#gPreview');pv.replaceChildren();giftBox(paperById(giftPaper),pv)}
-$('#giftBtn').onclick=()=>{$('#gActions').hidden=false;const g=worldMeta.gift||{};giftPaper=g.paper||giftPaper;$('#gTo').value=g.to||'';$('#gFrom').value=g.from||'';$('#gMsg').value=g.msg||'';$('#gStatus').textContent='';$('#gResult').replaceChildren();renderPapers();openSheet('#giftSheet')};
+$('#giftBtn').onclick=()=>{$('#gActions').hidden=false;let dr=null;try{dr=JSON.parse(localStorage.getItem('nm-gift-draft')||'null')}catch(e){}const g=dr||worldMeta.gift||{};giftPaper=g.paper||giftPaper;$('#gTo').value=g.to||'';$('#gFrom').value=g.from||'';$('#gMsg').value=g.msg||'';$('#gStatus').textContent='';$('#gResult').replaceChildren();renderPapers();openSheet('#giftSheet')};
 const giftData=()=>({paper:giftPaper,to:$('#gTo').value.trim().slice(0,60),from:$('#gFrom').value.trim().slice(0,60),msg:$('#gMsg').value.trim().slice(0,600)});
-$('#gTry').onclick=async()=>{closeSheets();await playGift(giftData(),{onOpen:introReveal})};
+// el regalo se guarda como borrador mientras lo preparas, así no se pierde si cierras
+const saveGiftDraft=()=>{try{localStorage.setItem('nm-gift-draft',JSON.stringify(giftData()))}catch(e){}};
+for(const id of ['#gTo','#gFrom','#gMsg'])$(id).addEventListener('input',saveGiftDraft);$('#papers').addEventListener('click',()=>setTimeout(saveGiftDraft,0));
+// vista previa: se puede cerrar con la X o con "Volver a editar" y vuelves al regalo tal cual lo dejaste
+$('#gTry').onclick=async()=>{saveGiftDraft();document.querySelectorAll('.sheet.show').forEach(x=>x.classList.remove('show'));$('#veil')&&$('#veil').classList.remove('show');
+  await playGift(giftData(),{preview:true});openSheet('#giftSheet')};
 $('#gMake').onclick=async()=>{const g=giftData();const btn=$('#gMake');btn.disabled=true;const res=$('#gResult');res.replaceChildren();
   try{
-    if(cloud){$('#gStatus').textContent='Envolviendo…';const id=await cloud.makeGift(g);let inv='';try{inv=await cloud.invite()}catch(e){}worldMeta.gift=g;$('#gStatus').textContent='';showLink(res,location.origin+location.pathname+'#regalo='+id+(inv?'.'+inv:''),'Te he hecho un regalo')}
+    if(cloud){$('#gStatus').textContent='Envolviendo…';const id=await cloud.makeGift(g);let inv='';try{inv=await cloud.invite()}catch(e){}worldMeta.gift=g;try{localStorage.removeItem('nm-gift-draft')}catch(e){}$('#gStatus').textContent='';showLink(res,location.origin+location.pathname+'#regalo='+id+(inv?'.'+inv:''),'Te he hecho un regalo')}
     else if(coll){await saveMeta({gift:g});try{history.replaceState(null,'','#regalo')}catch(e){location.hash='regalo'}
       const p=document.createElement('p');p.className='linkbox';p.textContent='Listo. Ahora comparte esta página desde el botón Compartir de Claude. Quien la abra con ese enlace verá primero el regalo envuelto. Dale acceso como Editor si quieres que también pueda añadir lugares.';res.append(p)}
     else{$('#gStatus').textContent='Envolviendo…';const ps=[];let photos=0;
