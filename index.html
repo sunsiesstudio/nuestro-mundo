@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.css?v=202612050920">
+<link rel="stylesheet" href="src/style.css?v=202612050925">
 </head>
 <body>
 <div id="scene"></div>
@@ -87,6 +87,7 @@
     <button type="button" class="etool" id="eAdjust"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg><span>Ajustar foto</span></button>
     <button type="button" class="etool" id="eMon" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2 4h-4zM9 6h6v4H9zM8 10h8l1 11H7zM10 21v-4a2 2 0 0 1 4 0v4"/></svg><span>Monumento</span></button>
   </div>
+  <div class="fpick" id="eFramePick" hidden></div>
   <input type="file" id="file" accept="image/*" hidden>
   <label class="field"><span>Nombre</span><input type="text" id="eName" placeholder="Nombre del lugar"></label>
   <label class="field"><span>Fecha</span><input type="date" id="eDate"></label>
@@ -198,7 +199,7 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
-<script type="module" src="src/main.js?v=202612050920"></script>
+<script type="module" src="src/main.js?v=202612050925"></script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

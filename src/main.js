@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612050920';
-import {createFog} from './fog.js?v=202612050920';
-import {citySets,buildLandmark} from './landmarks.js?v=202612050920';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050920';
+import {LAND} from './land.js?v=202612050925';
+import {createFog} from './fog.js?v=202612050925';
+import {citySets,buildLandmark} from './landmarks.js?v=202612050925';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050925';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612050920';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050920';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050920';
+import {initMusic} from './music.js?v=202612050925';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050925';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050925';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -808,7 +808,7 @@ let editing=null,pending=null,viewing=null,editCrop=null,editFrame=null,monFromE
 const camIcon='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function setPick(src){const b=$('#pick');b.classList.toggle('has',!!src);b.innerHTML=src?'':camIcon+'Añadir la foto del recuerdo';
   if(src){const im=document.createElement('img');im.src=src;im.alt='';const c=document.createElement('span');c.className='chg';c.textContent='Cambiar foto';b.append(im,c)}}
-function openEdit(p,isNew){editing=p;pending=null;editCrop=null;editFrame=null;if(!p.id&&!p.tmpId)p.tmpId='p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function openEdit(p,isNew){editing=p;pending=null;editCrop=null;editFrame=null;$('#eFramePick').hidden=true;$('#eFrame').classList.remove('on');if(!p.id&&!p.tmpId)p.tmpId='p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   $('#eTitle').textContent=isNew?'Nuevo lugar':'Editar lugar';$('#eSub').textContent=placeSub(p)||(isNew?'Ponle nombre a este rincón':'');
   $('#eName').value=p.name||'';$('#eDate').value=p.date||'';$('#eNote').value=p.note||'';$('#eStatus').textContent='';
   $('#eSave').disabled=false;$('#eSave').textContent='Guardar';{const S=setFor(p);$('#eMon').hidden=isNew||!S||S.items.length<2;}$('#eDel').hidden=isNew||!canWrite;$('#eDel').textContent='Quitar este lugar';$('#eDel').dataset.armed='';renderEditPhoto();openSheet('#editSheet')}
@@ -821,7 +821,17 @@ async function renderEditPhoto(){const e=editing;if(!e)return;const tok=++editPr
   try{const f=await frameFor(q);if(tok!==editPrev)return;b.classList.add('framed','has');b.innerHTML='';const im=document.createElement('img');im.alt='';im.src=f.png;b.append(im)}catch(err){setPick(src)}}
 $('#pick').onclick=()=>{if(!$('#pick').classList.contains('framed')||!(pending||photoSrc(editing||{})))$('#file').click()};
 $('#ePhoto').onclick=()=>$('#file').click();
-$('#eFrame').onclick=()=>{editFrame='v2'+Math.random().toString(36).slice(2,8);renderEditPhoto()};
+// Cambiar marco: se abre una tira con el marco que tienes ahora (primero) y otros para elegir
+let fpOpts=[];
+async function renderFramePick(fresh){const e=editing;if(!e)return;const box=$('#eFramePick');const cur=editFrame??(e.frame||'');
+  if(fresh||!fpOpts.length)fpOpts=[cur,...Array.from({length:7},()=>'v2'+Math.random().toString(36).slice(2,8))];
+  const src=pending?pending.toDataURL('image/jpeg',.7):photoSrc(e);const img=src?await loadImg(src):null;
+  box.replaceChildren();const base={...e,id:e.id||e.tmpId,name:$('#eName').value.trim()||e.name||'',crop:editCrop||(pending?undefined:e.crop)};
+  for(const k of fpOpts){const b=document.createElement('button');b.type='button';b.className='fopt';b.setAttribute('aria-pressed',k===cur);if(k===fpOpts[0])b.title='El de ahora';
+    const c=drawFrame({...base,frame:k},img);const t=document.createElement('canvas');t.width=120;t.height=Math.round(120*c.height/c.width);t.getContext('2d').drawImage(c,0,0,t.width,t.height);b.append(t);
+    b.onclick=()=>{editFrame=k;box.querySelectorAll('.fopt').forEach(x=>x.setAttribute('aria-pressed',x===b));renderEditPhoto()};box.append(b)}
+  const more=document.createElement('button');more.type='button';more.className='fopt more';more.textContent='Otros';more.onclick=()=>{fpOpts=[fpOpts[0],...Array.from({length:7},()=>'v2'+Math.random().toString(36).slice(2,8))];renderFramePick()};box.append(more)}
+$('#eFrame').onclick=()=>{const box=$('#eFramePick');box.hidden=!box.hidden;$('#eFrame').classList.toggle('on',!box.hidden);if(!box.hidden){fpOpts=[];renderFramePick(true)}};
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const url=URL.createObjectURL(f);const im=new Image();im.src=url;await im.decode();const s=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));
     const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
