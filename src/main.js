@@ -729,7 +729,7 @@ function placeSub(p){const name=norm(esName(p.name||'')),r=p.reg?(REG_ES[p.reg]|
 // Notas por persona: cada cuenta escribe y edita solo la suya. La nota antigua (p.note) es de quien creó el lugar.
 const meKey=()=>cloudUser?cloudUser.uid:(uid||'local');
 function cleanNotes(n){const o={};if(n&&typeof n==='object')for(const [k,v] of Object.entries(n))if(v&&typeof v.t==='string'&&v.t.trim())o[String(k).slice(0,80)]={t:v.t.slice(0,4000),n:String(v.n||'').slice(0,80),ts:+v.ts||0};return o}
-function notesOf(p){const n=cleanNotes(p.notes);if(p.note&&String(p.note).trim()){const k=p.by||meKey();if(!n[k])n[k]={t:String(p.note),n:p.byName||'',ts:+p.created||0}}return n}
+function notesOf(p){const n=cleanNotes(p.notes);if(p.note&&String(p.note).trim()){const k=p.by||(cloud?'_':meKey());if(!n[k])n[k]={t:String(p.note),n:p.byName||'',ts:+p.created||0}}return n}
 const noteList=p=>Object.entries(notesOf(p)).map(([k,v])=>({k,...v})).sort((a,b)=>a.ts-b.ts);
 const clean=p=>{const o={kind:'place',name:String(p.name||'').slice(0,120),lat:+p.lat,lon:+p.lon,cc:String(p.cc||''),reg:String(p.reg||''),date:String(p.date||''),note:String(p.note||'').slice(0,4000),notes:cleanNotes(p.notes),created:+p.created||Date.now()};
   if(p.by)o.by=String(p.by);if(p.photoId)o.photoId=String(p.photoId);else if(p.photoData)o.photoData=p.photoData;if(p.byName)o.byName=String(p.byName).slice(0,60);if(p.frame)o.frame=String(p.frame).slice(0,12);if(p.mon)o.mon=String(p.mon).slice(0,20);if(p.crop&&typeof p.crop==='object')o.crop={x:+(+p.crop.x||0).toFixed(4),y:+(+p.crop.y||0).toFixed(4),z:+(+p.crop.z||1).toFixed(3)};return o};
@@ -846,7 +846,7 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 $('#eSave').onclick=async()=>{const p=editing;if(!p)return;const name=$('#eName').value.trim();if(!name){$('#eStatus').textContent='Ponle un nombre al lugar.';$('#eName').focus();return}
   const b=$('#eSave');b.disabled=true;b.textContent='Guardando…';$('#eStatus').textContent='';
   const out={...p,id:p.id||p.tmpId||('p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,date:$('#eDate').value,by:p.by||uid||'',byName:p.byName||myName()};
-  {const me=meKey(),t=$('#eNote').value.trim(),ns=cleanNotes(p.notes);const mineLegacy=p.note&&(!p.by||p.by===me);const prev=ns[me]||(mineLegacy?{ts:+p.created||0}:null);
+  {const me=meKey(),t=$('#eNote').value.trim(),ns=cleanNotes(p.notes);const mineLegacy=p.note&&(p.by===me||(!p.by&&!cloud));const prev=ns[me]||(mineLegacy?{ts:+p.created||0}:null);
     // solo toco mi nota; la antigua solo se pasa al nuevo formato si es mía
     if(t)ns[me]={t,n:myName()||(prev&&prev.n)||'',ts:(prev&&prev.ts)||Date.now()};else delete ns[me];out.notes=ns;if(mineLegacy||!p.note)out.note='';else out.note=p.note}
   let newPhoto;
