@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612050925';
-import {createFog} from './fog.js?v=202612050925';
-import {citySets,buildLandmark} from './landmarks.js?v=202612050925';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050925';
+import {LAND} from './land.js?v=202612050945';
+import {createFog} from './fog.js?v=202612050945';
+import {citySets,buildLandmark} from './landmarks.js?v=202612050945';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050945';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612050925';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050925';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050925';
+import {initMusic} from './music.js?v=202612050945';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050945';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050945';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);

@@ -596,3 +596,13 @@ body.close .mbadge{opacity:0!important}
 .fopt[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #c9a24f}
 .fopt.more{font:700 13px/1.2 Nunito,system-ui,sans-serif;color:var(--ink)}
 .etool.on{background:#e3d8f4}
+
+/* la carta sube justo lo que mide y el sobre baja lo necesario: con cartas largas todo queda centrado y sin cortarse */
+.env.open .letter{transform:translateY(var(--lift,-80%))}
+.l-msg{max-height:34vh}
+.gift-ov{overflow-y:auto}
+.gift-ov .gift-stage{min-height:100%;justify-content:center;box-sizing:border-box}
+.gift-ov.see .env{transform:none!important}
+.gift-ov .gift-stage{padding-top:calc(env(safe-area-inset-top) + 76px)}
+.env{height:170px}
+.gift-row{margin-top:22px}

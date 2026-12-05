@@ -83,7 +83,7 @@ export function playGift({paper, to, from, msg}, {onOpen, preview} = {}) {
           c.style.background = [p.ribbon, p.bow, '#fff', '#f3d88f', '#d6c6f2', '#f5c6d4'][i % 6]; c.style.animationDelay = Math.random() * .15 + 's';
         }
       }, reduce ? 0 : 520);
-      setTimeout(() => { wrap.classList.add('gone'); env.hidden = false; requestAnimationFrame(() => env.classList.add('in')); ov.classList.add('see'); if (onOpen) onOpen(); }, reduce ? 50 : 1500);
+      setTimeout(() => { wrap.classList.add('gone'); env.hidden = false; { const lift = Math.max(60, letter.offsetHeight - 26); letter.style.setProperty('--lift', -lift + 'px'); env.style.marginTop = (lift + 14) + 'px'; } requestAnimationFrame(() => env.classList.add('in')); ov.classList.add('see'); if (onOpen) onOpen(); }, reduce ? 50 : 1500);
       setTimeout(() => env.classList.add('open'), reduce ? 100 : 2150);
       setTimeout(() => { go.hidden = false; if (draftB) draftB.hidden = false; requestAnimationFrame(() => { go.classList.add('in'); if (draftB) draftB.classList.add('in'); }); }, reduce ? 150 : 2900);
     };
