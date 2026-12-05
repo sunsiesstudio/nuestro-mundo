@@ -65,9 +65,9 @@ export function playGift({paper, to, from, msg}, {onOpen, preview} = {}) {
   el('p', 'l-msg', letter, msg || 'Un mundo con todos nuestros lugares.');
   if (from) el('p', 'l-from', letter, `De ${from}`);
   el('div', 'env-back', env); el('div', 'env-front', env); el('div', 'env-flap', env);
-  const go = el('button', 'gift-go', stage, preview ? 'Mandar ya' : 'Ver nuestro mundo'); go.hidden = true;
-  let draftB = null;
-  if (preview) { draftB = el('button', 'gift-draft', stage, 'Guardar borrador'); draftB.hidden = true; }
+  let draftB = null, row = stage;
+  if (preview) { row = el('div', 'gift-row', stage); draftB = el('button', 'gift-draft', row, 'Guardar borrador'); draftB.hidden = true; }
+  const go = el('button', 'gift-go', row, preview ? 'Mandar ya' : 'Ver nuestro mundo'); go.hidden = true;
   let closeX = null;
   if (preview) { el('p', 'gift-prev', ov, 'Vista previa'); closeX = el('button', 'gift-x', ov, '✕'); closeX.setAttribute('aria-label', 'Cerrar la vista previa'); }
   return new Promise(resolve => {
