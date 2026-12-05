@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612042334';
-import {createFog} from './fog.js?v=202612042334';
-import {citySets,buildLandmark} from './landmarks.js?v=202612042334';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612042334';
+import {LAND} from './land.js?v=202612050901';
+import {createFog} from './fog.js?v=202612050901';
+import {citySets,buildLandmark} from './landmarks.js?v=202612050901';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050901';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612042334';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612042334';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612042334';
+import {initMusic} from './music.js?v=202612050901';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050901';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050901';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -538,9 +538,11 @@ function layoutMarks(){if(closeMode){for(const m of marks.values())if(m.badge)m.
   const par=new Map(vis0.map(m=>[m,m])),root=m=>{while(par.get(m)!==m){par.set(m,par.get(par.get(m)));m=par.get(m)}return m};
   for(let i=0;i<vis0.length;i++)for(let j=i+1;j<vis0.length;j++){const a=vis0[i],b=vis0[j];if(!a.cc||a.cc!==b.cc)continue;
     const lim=Math.max(a.pw,b.pw)*((a.wasUnder||b.wasUnder)?1.25:1.05);if(Math.hypot(a.sx-b.sx,a.sy-b.sy)<lim)par.set(root(a),root(b))}
-  const groups=new Map();for(const m of vis0){const r=root(m);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(m)}
-  const reps=[];for(const g of groups.values()){g.sort((a,b)=>(b.rank-a.rank)||(a.ord-b.ord));const r=g[0];r.more=g.length-1;reps.push(r);for(const m of g.slice(1))m.under=r}
-  for(const m of vis0){m.wasUnder=!!m.under;if(m.under){m.va=(m.va??1)+(0-(m.va??1))*.2;m.spr.material.opacity*=m.va;if(m.va<.02)m.spr.visible=false;m.line.visible=false;if(m.badge)m.badge.style.opacity=0}}
+  // solo se agrupan vistas de lejos; al acercar, cada ciudad va por su cuenta
+  const cd=camera.position.length();farView=cd>(farView?2.05:2.25);
+  const groups=new Map();for(const m of vis0){const r=farView?root(m):m;if(!groups.has(r))groups.set(r,[]);groups.get(r).push(m)}
+  const reps=[];for(const g of groups.values()){g.sort((a,b)=>(b.rank-a.rank)||(a.ord-b.ord));const r=g[0];r.grp=g;reps.push(r);for(const m of g.slice(1)){m.under=r;m.grp=null}}
+  for(const m of vis0){m.wasUnder=!!m.under;if(m.badge)m.badge.style.opacity=0;if(!m.under){m.spr.material.rotation=0;m.spr.renderOrder=2}}
   const vis=reps.sort((a,b)=>a.ord-b.ord);
   for(const m of vis){pv.copy(m.spr.position).project(camera);const sx=(pv.x+1)/2*W,sy=(1-pv.y)/2*H;const ppw=H/(2*camera.position.distanceTo(m.spr.position)*tanF);
     const W0=m.spr.scale.x*ppw*.84,H0=m.spr.scale.y*ppw*.9;
@@ -559,11 +561,18 @@ function layoutMarks(){if(closeMode){for(const m of marks.values())if(m.badge)m.
     m.off+=(off-m.off)*(m.off===0&&off===0?1:.18);m.dx=(m.dx||0)+(dx-(m.dx||0))*.18;if(m.off>.3)m.spr.position.addScaledVector(scrUp,m.off/ppw);
     if(Math.abs(m.dx)>.3){scrR.set(1,0,0).applyQuaternion(camera.quaternion);m.spr.position.addScaledVector(scrR,m.dx/ppw)}
     const a=m.line.geometry.attributes.position;a.setXYZ(1,m.spr.position.x,m.spr.position.y,m.spr.position.z);a.needsUpdate=true;
-    if(m.more>0&&m.va>.5){const bd=badgeFor(m);bd.textContent='+'+m.more;bd.style.opacity=1;bd.style.transform=`translate(${(sx+dx+w*.44).toFixed(1)}px,${(sy-off-h*.98).toFixed(1)}px) translate(-50%,-50%)`}else if(m.badge)m.badge.style.opacity=0}
-  for(const m of marks.values())if(m.badge&&!m.spr.visible)m.badge.style.opacity=0}
+  }
+  // las demás fotos del país asoman detrás, como cartas un poco giradas
+  scrR.set(1,0,0).applyQuaternion(camera.quaternion);
+  for(const r of vis){const g=r.grp;if(!g||g.length<2)continue;
+    for(let k=1;k<g.length;k++){const m=g[k];m.line.visible=false;
+      if(k>2){m.spr.visible=false;continue}const side=k===1?1:-1;
+      m.spr.position.copy(r.spr.position).addScaledVector(scrR,side*r.spr.scale.x*.16).addScaledVector(scrUp,r.spr.scale.y*.03);
+      m.spr.scale.copy(r.spr.scale).multiplyScalar(.9);m.spr.material.rotation=-side*.14;m.spr.renderOrder=1;
+      m.spr.material.opacity=r.spr.material.opacity*.95;m.spr.visible=r.spr.visible}}}
 
 /* ---------- loop ---------- */
-let voX=0,voY=0,giftJoin='';let selected=null,fly=null,fit=6,giftLift=0,giftLiftNow=0;const clock=new THREE.Clock();
+let voX=0,voY=0,giftJoin='',farView=false;{const j=location.hash.match(/^#unirse=([A-Za-z0-9]+)$/);if(j)try{localStorage.setItem('nm-join',j[1])}catch(e){}}let selected=null,fly=null,fit=6,giftLift=0,giftLiftNow=0;const clock=new THREE.Clock();
 function size(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   fit=Math.max(4.4,1.3/Math.tan(Math.atan(Math.tan(19*D)*camera.aspect)));controls.maxDistance=fit*1.7;if(!size.done){camera.position.setLength(fit);size.done=1}}
 new ResizeObserver(size).observe(wrap);size();
@@ -970,7 +979,7 @@ async function startCloud(local){localStart=local;setSync('Conectando…');login
     cloudUser=u;$('#acct').hidden=!u;if(u){const av=$('#acctAv');av.replaceChildren();if(u.photoURL){const im=document.createElement('img');im.src=u.photoURL;im.alt='';im.referrerPolicy='no-referrer';av.append(im)}else av.textContent=((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase()}
     if(!u){places=[];refresh();$('#login').hidden=false;setSync('');if(first){first=false;res()}return}
     $('#login').hidden=true;setSync('Abriendo tu mundo…');
-    try{const m=location.hash.match(/^#unirse=([A-Za-z0-9]+)$/);if(m){await joinWorld(u,m[1]);history.replaceState(null,'',location.pathname);setSync('Te has unido al mundo')}}catch(e){setSync('Ese enlace de invitación no funciona')}
+    try{const m=location.hash.match(/^#unirse=([A-Za-z0-9]+)$/);let code=m&&m[1];try{code=code||localStorage.getItem('nm-join')}catch(e){}if(code){await joinWorld(u,code);try{localStorage.removeItem('nm-join')}catch(e){}history.replaceState(null,'',location.pathname);setSync('Ya formas parte de este mundo')}}catch(e){setSync('Ese enlace de invitación no funciona')}
     let firstPlaces=true;
     try{cloud=await openWorld(u,{onPlaces:ps=>{places=ps;refresh();if(firstPlaces){firstPlaces=false;setSync('');markReady();migrateLocal()}},onMeta:d=>applyMeta(d,true),onError:e=>toast('No se puede sincronizar: '+saveErr(e),'err',0)})}
     catch(e){toast('No se ha podido abrir tu mundo. '+saveErr(e),'err',0);markReady()}
@@ -1007,7 +1016,7 @@ document.addEventListener('focusout',e=>{const sh=e.target.closest&&e.target.clo
 (async()=>{
   const h=location.hash;
   if(h.startsWith('#regalo=')&&h.includes('.')&&cloudConfigured){try{const [wid,gid,inv]=h.slice(8).split('.');const d=await openGift(wid,gid);giftJoin=inv||'';
-    giftView={title:d.title||'Nuestro mundo',music:d.music,gift:d.gift||{},places:d.places.filter(p=>typeof p.lat==='number')};$('#giftBanner').hidden=false;if(giftJoin){$('#gBannerOwn').textContent='Añadir lugares juntos';$('#gBannerOwn').onclick=()=>{location.hash='#unirse='+giftJoin;location.reload()}}}catch(e){giftView=null}}
+    giftView={title:d.title||'Nuestro mundo',music:d.music,gift:d.gift||{},places:d.places.filter(p=>typeof p.lat==='number')};$('#giftBanner').hidden=false;if(giftJoin){$('#gBannerOwn').textContent='Crear cuenta y editar juntos';$('#gBannerOwn').onclick=()=>{try{localStorage.setItem('nm-join',giftJoin)}catch(e){}location.hash='#unirse='+giftJoin;location.reload()}}}catch(e){giftView=null}}
   else if(h.startsWith('#regalo=')){try{const d=await unpack(h.slice(8));
     giftView={title:d.title||'Nuestro mundo',music:d.music||'',gift:d.g||{},places:(d.p||[]).map(o=>({id:o.i||('g'+hash(o.n+o.a+o.o)),kind:'place',name:o.n,lat:o.a,lon:o.o,cc:o.c,reg:o.r,date:o.d,note:o.t,photoData:o.f||''}))};
     $('#giftBanner').hidden=false}catch(e){giftView=null}}
