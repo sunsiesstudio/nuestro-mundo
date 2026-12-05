@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/style.css?v=202612050945">
+<link rel="stylesheet" href="src/style.css?v=202612051114">
 </head>
 <body>
 <div id="scene"></div>
@@ -91,7 +91,8 @@
   <input type="file" id="file" accept="image/*" hidden>
   <label class="field"><span>Nombre</span><input type="text" id="eName" placeholder="Nombre del lugar"></label>
   <label class="field"><span>Fecha</span><input type="date" id="eDate"></label>
-  <label class="field"><span>Nota</span><textarea id="eNote" placeholder="Lo que no quieres olvidar de este lugar"></textarea></label>
+  <div class="eothers" id="eOthers" hidden></div>
+  <label class="field"><span id="eNoteLab">Nota</span><textarea id="eNote" placeholder="Lo que no quieres olvidar de este lugar"></textarea></label>
   <div class="status" id="eStatus"></div>
   <div class="actions"><button class="ghost" data-close>Cancelar</button><button class="primary" id="eSave">Guardar</button></div>
   <button type="button" class="danger" id="eDel" hidden>Quitar este lugar</button>
@@ -110,7 +111,7 @@
     </div>
   </div>
   <button class="primary wide vgo" id="vClose" hidden>Ver la ciudad de cerca</button>
-  <p class="note" id="vNote"></p>
+  <div class="note" id="vNote"></div>
   <p class="vby" id="vBy" hidden></p>
   </div>
   <div class="actrow vcorner">
@@ -199,7 +200,7 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
-<script type="module" src="src/main.js?v=202612050945"></script>
+<script type="module" src="src/main.js?v=202612051114"></script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

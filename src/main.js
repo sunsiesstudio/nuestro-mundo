@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612050945';
-import {createFog} from './fog.js?v=202612050945';
-import {citySets,buildLandmark} from './landmarks.js?v=202612050945';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612050945';
+import {LAND} from './land.js?v=202612051114';
+import {createFog} from './fog.js?v=202612051114';
+import {citySets,buildLandmark} from './landmarks.js?v=202612051114';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612051114';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612050945';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612050945';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612050945';
+import {initMusic} from './music.js?v=202612051114';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612051114';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612051114';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -726,7 +726,12 @@ const REG_ES={'Andalusia':'Andalucía','Aragon':'Aragón','Balearic Islands':'Is
   'Bavaria':'Baviera','Saxony':'Sajonia','Lower Saxony':'Baja Sajonia','Saxony-Anhalt':'Sajonia-Anhalt','Thuringia':'Turingia','Hesse':'Hesse','North Rhine-Westphalia':'Renania del Norte-Westfalia','Rheinland-Pfalz':'Renania-Palatinado','State of Berlin':'Berlín','Baden-Wurttemberg':'Baden-Wurtemberg',
   'Lombardy':'Lombardía','Tuscany':'Toscana','Piedmont':'Piamonte','Sicily':'Sicilia','Sardinia':'Cerdeña','Apulia':'Apulia','The Marches':'Marcas','Aosta Valley':'Valle de Aosta','Lazio':'Lacio','Campania':'Campania','Lisbon':'Lisboa','Azores':'Azores'};
 function placeSub(p){const name=norm(esName(p.name||'')),r=p.reg?(REG_ES[p.reg]||p.reg):'';const parts=[];if(r&&norm(r)!==name&&!/^\d+$/.test(r))parts.push(r);const c=country(p.cc);if(c&&norm(c)!==name)parts.push(c);return parts.join(', ')}
-const clean=p=>{const o={kind:'place',name:String(p.name||'').slice(0,120),lat:+p.lat,lon:+p.lon,cc:String(p.cc||''),reg:String(p.reg||''),date:String(p.date||''),note:String(p.note||'').slice(0,4000),created:+p.created||Date.now()};
+// Notas por persona: cada cuenta escribe y edita solo la suya. La nota antigua (p.note) es de quien creó el lugar.
+const meKey=()=>cloudUser?cloudUser.uid:(uid||'local');
+function cleanNotes(n){const o={};if(n&&typeof n==='object')for(const [k,v] of Object.entries(n))if(v&&typeof v.t==='string'&&v.t.trim())o[String(k).slice(0,80)]={t:v.t.slice(0,4000),n:String(v.n||'').slice(0,80),ts:+v.ts||0};return o}
+function notesOf(p){const n=cleanNotes(p.notes);if(p.note&&String(p.note).trim()){const k=p.by||meKey();if(!n[k])n[k]={t:String(p.note),n:p.byName||'',ts:+p.created||0}}return n}
+const noteList=p=>Object.entries(notesOf(p)).map(([k,v])=>({k,...v})).sort((a,b)=>a.ts-b.ts);
+const clean=p=>{const o={kind:'place',name:String(p.name||'').slice(0,120),lat:+p.lat,lon:+p.lon,cc:String(p.cc||''),reg:String(p.reg||''),date:String(p.date||''),note:String(p.note||'').slice(0,4000),notes:cleanNotes(p.notes),created:+p.created||Date.now()};
   if(p.by)o.by=String(p.by);if(p.photoId)o.photoId=String(p.photoId);else if(p.photoData)o.photoData=p.photoData;if(p.byName)o.byName=String(p.byName).slice(0,60);if(p.frame)o.frame=String(p.frame).slice(0,12);if(p.mon)o.mon=String(p.mon).slice(0,20);if(p.crop&&typeof p.crop==='object')o.crop={x:+(+p.crop.x||0).toFixed(4),y:+(+p.crop.y||0).toFixed(4),z:+(+p.crop.z||1).toFixed(3)};return o};
 const setSync=t=>{const s=$('#sync');s.textContent=t;s.hidden=!t};
 
@@ -810,7 +815,9 @@ function setPick(src){const b=$('#pick');b.classList.toggle('has',!!src);b.inner
   if(src){const im=document.createElement('img');im.src=src;im.alt='';const c=document.createElement('span');c.className='chg';c.textContent='Cambiar foto';b.append(im,c)}}
 function openEdit(p,isNew){editing=p;pending=null;editCrop=null;editFrame=null;$('#eFramePick').hidden=true;$('#eFrame').classList.remove('on');if(!p.id&&!p.tmpId)p.tmpId='p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   $('#eTitle').textContent=isNew?'Nuevo lugar':'Editar lugar';$('#eSub').textContent=placeSub(p)||(isNew?'Ponle nombre a este rincón':'');
-  $('#eName').value=p.name||'';$('#eDate').value=p.date||'';$('#eNote').value=p.note||'';$('#eStatus').textContent='';
+  $('#eName').value=p.name||'';$('#eDate').value=p.date||'';{const me=meKey(),ns=notesOf(p);$('#eNote').value=(ns[me]&&ns[me].t)||'';const others=noteList(p).filter(x=>x.k!==me);const box=$('#eOthers');box.replaceChildren();box.hidden=!others.length;
+    for(const o of others){const d=document.createElement('div');d.className='eother';const t=document.createElement('p');t.textContent=o.t;const b=document.createElement('span');b.textContent='Nota de '+(o.n||'otra persona');d.append(b,t);box.append(d)}
+    $('#eNoteLab').textContent=others.length?'Tu nota':'Nota'}$('#eStatus').textContent='';
   $('#eSave').disabled=false;$('#eSave').textContent='Guardar';{const S=setFor(p);$('#eMon').hidden=isNew||!S||S.items.length<2;}$('#eDel').hidden=isNew||!canWrite;$('#eDel').textContent='Quitar este lugar';$('#eDel').dataset.armed='';renderEditPhoto();openSheet('#editSheet')}
 // En Editar se ve la foto ya dentro de su marco, y debajo: cambiar marco, cambiar foto, ajustar foto
 let editPrev=0;
@@ -838,7 +845,8 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     pending=c;editCrop=null;renderEditPhoto()}catch(err){$('#eStatus').textContent='No he podido leer esa imagen. Prueba con otra.'}};
 $('#eSave').onclick=async()=>{const p=editing;if(!p)return;const name=$('#eName').value.trim();if(!name){$('#eStatus').textContent='Ponle un nombre al lugar.';$('#eName').focus();return}
   const b=$('#eSave');b.disabled=true;b.textContent='Guardando…';$('#eStatus').textContent='';
-  const out={...p,id:p.id||p.tmpId||('p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,date:$('#eDate').value,note:$('#eNote').value.trim(),by:p.by||uid||'',byName:p.byName||myName()};
+  const out={...p,id:p.id||p.tmpId||('p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,date:$('#eDate').value,by:p.by||uid||'',byName:p.byName||myName()};
+  {const ns=notesOf(p),me=meKey(),t=$('#eNote').value.trim();if(t)ns[me]={t,n:myName()||(ns[me]&&ns[me].n)||'',ts:(ns[me]&&ns[me].ts)||Date.now()};else delete ns[me];out.notes=ns;out.note=''}
   let newPhoto;
   try{if(pending&&cloud){newPhoto=compress(pending,1280,900000);out.photoData=newPhoto}
     else if(pending){
@@ -852,14 +860,14 @@ function compress(c,max,limit){let q=.82,m=max,url='';for(let i=0;i<8;i++){const
 const myName=()=>cloudUser?(cloudUser.displayName||(cloudUser.email||'').split('@')[0]):'';
 function fmtDate(d){if(!d)return'';const [y,m,dd]=d.split('-').map(Number);try{return new Date(y,m-1,dd).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
 async function openView(p){viewing=p;$('#vName').textContent=esName(p.name);$('#vHeadName').textContent=esName(p.name);$('#viewSheet').scrollTop=0;$('#vSub').textContent=country(p.cc)||'';
-  $('#vNote').textContent=p.note||'';const mt=$('#vMeta');mt.replaceChildren();
+  {const box=$('#vNote');box.replaceChildren();const me=meKey();for(const o of noteList(p)){const w=document.createElement('div');w.className='vnote';const t=document.createElement('p');t.className='vtext';t.textContent=o.t;w.append(t);
+    const nm=o.k===me?(myName()||o.n):o.n;if(nm){const b=document.createElement('p');b.className='vby';b.textContent='por '+nm;w.append(b)}box.append(w)}}
+  const mt=$('#vMeta');mt.replaceChildren();
   const add=t=>{const s=document.createElement('span');s.textContent=t;mt.append(s)};if(p.date)add(fmtDate(p.date));
   $('#vAdjust').hidden=!canWrite||!photoSrc(p);{const S=setFor(p);$('#vMonBtn').hidden=!canWrite||!S||S.items.length<2}
   $('#vDel').textContent='Quitar este lugar';$('#vDel').dataset.armed='';$('#vFrame').removeAttribute('src');openSheet('#viewSheet');
   const f=await frameFor(p);if(viewing===p)$('#vFrame').src=f.png;
-  const by=$('#vBy');by.hidden=true;const setBy=n=>{if(n&&viewing===p){by.textContent='por '+n;by.hidden=false}};
-  if(p.by&&cloudUser&&p.by===cloudUser.uid)setBy(cloudUser.displayName||p.byName);else if(p.byName)setBy(p.byName);
-  if(p.by&&userNs&&p.by!==uid&&!p.byName){try{const ps=await userNs.profiles([p.by]);setBy(ps&&ps[p.by]&&ps[p.by].name)}catch(e){}}}
+  $('#vBy').hidden=true}
 $('#vEdit').onclick=()=>{if(viewing)openEdit(viewing,false)};
 // Elegir cuál de los tres monumentos de la ciudad sale
 function openMonPicker(p){const S=setFor(p);if(!S||S.items.length<2||!canWrite)return false;$('#monCity').textContent=esName(p.name);renderMon(p);openSheet('#monSheet');return true}
@@ -965,7 +973,7 @@ $('#gMake').onclick=async()=>{const g=giftData();const btn=$('#gMake');btn.disab
     else if(coll){await saveMeta({gift:g});try{history.replaceState(null,'','#regalo')}catch(e){location.hash='regalo'}
       const p=document.createElement('p');p.className='linkbox';p.textContent='Listo. Ahora comparte esta página desde el botón Compartir de Claude. Quien la abra con ese enlace verá primero el regalo envuelto. Dale acceso como Editor si quieres que también pueda añadir lugares.';res.append(p)}
     else{$('#gStatus').textContent='Envolviendo…';const ps=[];let photos=0;
-      for(const pl of places){const o={n:pl.name,a:+(+pl.lat).toFixed(3),o:+(+pl.lon).toFixed(3),c:pl.cc||'',r:pl.reg||'',d:pl.date||'',t:pl.note||'',i:pl.id};const src=photoSrc(pl);if(src&&photos<16){o.f=await thumb(src);if(o.f)photos++}ps.push(o)}
+      for(const pl of places){const o={n:pl.name,a:+(+pl.lat).toFixed(3),o:+(+pl.lon).toFixed(3),c:pl.cc||'',r:pl.reg||'',d:pl.date||'',t:noteList(pl).map(x=>x.t).join('\n\n'),i:pl.id};const src=photoSrc(pl);if(src&&photos<16){o.f=await thumb(src);if(o.f)photos++}ps.push(o)}
       const code=await pack({v:1,g,title:$('#titleTx').textContent,music:worldMeta.music||'',p:ps});
       const url=location.origin+location.pathname+'#regalo='+code;await saveMeta({gift:g});$('#gStatus').textContent='';
       showLink(res,url,'Te he hecho un regalo');if(photos<places.filter(x=>photoSrc(x)).length){const n=document.createElement('p');n.className='status';n.textContent='Sin cuenta, el enlace solo puede llevar 16 fotos en pequeñito. Con la cuenta activada van todas.';res.append(n)}}
@@ -1035,11 +1043,16 @@ document.addEventListener('focusout',e=>{const sh=e.target.closest&&e.target.clo
 
 (async()=>{
   const h=location.hash;
-  if(h.startsWith('#regalo=')&&h.includes('.')&&cloudConfigured){try{const [wid,gid,inv]=h.slice(8).split('.');const d=await openGift(wid,gid);giftJoin=inv||'';
-    giftView={title:d.title||'Nuestro mundo',music:d.music,gift:d.gift||{},places:d.places.filter(p=>typeof p.lat==='number')};$('#giftBanner').hidden=false;if(giftJoin){$('#gBannerOwn').textContent='Crear cuenta y editar juntos';$('#gBannerOwn').onclick=()=>{try{localStorage.setItem('nm-join',giftJoin)}catch(e){}location.hash='#unirse='+giftJoin;location.reload()}}}catch(e){giftView=null}}
+  // Si vienes de un enlace de regalo, lo primero que ves es el regalo: una pantalla de espera mientras llega, nunca el mundo vacío
+  let gLoad=null;
+  if(h.startsWith('#regalo=')){gLoad=document.createElement('div');gLoad.className='gift-ov gift-wait';gLoad.innerHTML='<div class="gift-stage"><p class="gift-kicker">Tienes un regalo</p><div class="gw-dots"><i></i><i></i><i></i></div><p class="gift-hint">Abriendo tu regalo…</p></div>';document.body.append(gLoad);document.body.classList.add('gifting')}
+  const giftFail=()=>{if(!gLoad)return;gLoad.querySelector('.gift-stage').innerHTML='<p class="gift-kicker">Tienes un regalo</p><p class="gift-hint">No he podido abrirlo. Revisa la conexión y vuelve a intentarlo.</p><button class="gift-go in" id="gRetry">Volver a intentarlo</button>';gLoad.querySelector('#gRetry').onclick=()=>location.reload()};
+  const tryGift=async(fn)=>{let last;for(let i=0;i<4;i++){try{return await Promise.race([fn(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),25000))])}catch(e){last=e;await new Promise(r=>setTimeout(r,800*(i+1)))}}throw last};
+  if(h.startsWith('#regalo=')&&h.includes('.')&&cloudConfigured){try{const [wid,gid,inv]=h.slice(8).split('.');const d=await tryGift(()=>openGift(wid,gid));giftJoin=inv||'';
+    giftView={title:d.title||'Nuestro mundo',music:d.music,gift:d.gift||{},places:d.places.filter(p=>typeof p.lat==='number')};$('#giftBanner').hidden=false;if(giftJoin){$('#gBannerOwn').textContent='Crear cuenta y editar juntos';$('#gBannerOwn').onclick=()=>{try{localStorage.setItem('nm-join',giftJoin)}catch(e){}location.hash='#unirse='+giftJoin;location.reload()}}}catch(e){giftView=null;giftFail();return}}
   else if(h.startsWith('#regalo=')){try{const d=await unpack(h.slice(8));
     giftView={title:d.title||'Nuestro mundo',music:d.music||'',gift:d.g||{},places:(d.p||[]).map(o=>({id:o.i||('g'+hash(o.n+o.a+o.o)),kind:'place',name:o.n,lat:o.a,lon:o.o,cc:o.c,reg:o.r,date:o.d,note:o.t,photoData:o.f||''}))};
-    $('#giftBanner').hidden=false}catch(e){giftView=null}}
+    $('#giftBanner').hidden=false}catch(e){giftView=null;giftFail();return}}
   // Mundo de ejemplo: #demo enseña 16 ciudades desbloqueadas con fotos al azar (no toca tus datos)
   if(h==='#demo'){const pick16=['Barcelona','París','Londres','Roma','Nueva York','Tokio','Lisboa','Ámsterdam','Praga','Sevilla','Oslo','Estambul','Granada','Berlín','Cracovia','Valencia'];
     const notes=['El mejor café de nuestra vida.','Nos perdimos y fue lo mejor del viaje.','Llovió todo el rato y nos dio igual.','Atardecer desde el mirador.','Cenamos en la calle y bailamos.','La foto que no salió movida.','Volveríamos mañana.',''];
@@ -1048,7 +1061,7 @@ document.addEventListener('focusout',e=>{const sh=e.target.closest&&e.target.clo
       return{id:'demo'+i,kind:'place',name:c,lat:S.lat,lon:S.lon,cc:CC[c]||'',date:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,note:notes[Math.floor(rr()*notes.length)],
         photoUrl:`https://picsum.photos/seed/${encodeURIComponent(c+Math.floor(rr()*999))}/600/750`,frame:String(Math.floor(rr()*1e6)),mon:S.items[Math.floor(rr()*S.items.length)][0]}})}}
   refresh();await initStore();
-  if(giftView&&h==='#demo'){giftPlayed=true;introReveal()}else if(giftView){giftPlayed=true;await playGift(giftView.gift,{onOpen:introReveal})}else if(h==='#regalo'&&!coll&&worldMeta.gift){maybeOpenGift()}
+  if(giftView&&h==='#demo'){giftPlayed=true;introReveal()}else if(giftView){giftPlayed=true;const pg=playGift(giftView.gift,{onOpen:introReveal});if(gLoad){const g=gLoad;setTimeout(()=>g.remove(),60)}await pg}else if(h==='#regalo'&&!coll&&worldMeta.gift){maybeOpenGift()}
 })();
 document.fonts&&document.fonts.load('italic 600 40px "Cormorant Garamond"').then(()=>{frameCache.clear();for(const m of marks.values())m.k='';syncMarks()}).catch(()=>{});
 }

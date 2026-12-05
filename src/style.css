@@ -606,3 +606,24 @@ body.close .mbadge{opacity:0!important}
 .gift-ov .gift-stage{padding-top:calc(env(safe-area-inset-top) + 76px)}
 .env{height:170px}
 .gift-row{margin-top:22px}
+
+.gift-wait{z-index:29}
+.gw-dots{display:flex;gap:10px;justify-content:center;margin:30px 0 6px}
+.gw-dots i{width:12px;height:12px;border-radius:50%;background:#f3d88f;animation:gwd 1.2s ease-in-out infinite}
+.gw-dots i:nth-child(2){animation-delay:.15s}.gw-dots i:nth-child(3){animation-delay:.3s}
+@keyframes gwd{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:none}}
+.gift-wait{background:radial-gradient(80% 60% at 50% 45%,#8d7cc4 0%,#4a3c86 45%,#1d1745 100%)!important}
+
+/* notas de cada uno */
+#viewSheet #vNote{display:block}
+#viewSheet #vNote:empty{display:none}
+#viewSheet #vNote::before{display:none!important}
+.vnote{margin:0 auto 22px}
+.vnote::before{content:"✦";display:block;font-style:normal;font-size:12px;color:#c4a05c;margin:0 0 10px;text-align:center}
+.vnote .vtext{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:21px;line-height:1.4;color:#3b3352;white-space:pre-wrap}
+.vnote .vby{margin:6px 0 0;font-size:17px}
+.eothers{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+.eothers[hidden]{display:none}
+.eother{padding:12px 14px;border-radius:16px;background:#f3eefa}
+.eother span{display:block;font:700 12.5px/1.2 Nunito,system-ui,sans-serif;color:var(--muted,#6b6390);margin-bottom:4px}
+.eother p{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:17px;line-height:1.35;white-space:pre-wrap;color:var(--ink)}
