@@ -38,8 +38,21 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
 
       match /places/{pid} {
+        // Notas: cada cuenta solo puede crear, cambiar o borrar la suya (notes.{uid}).
+        // La nota antigua (note) solo la cambia quien creó el lugar.
+        function notesNew() { return request.resource.data.get('notes', {}); }
+        function notesOld() { return resource.data.get('notes', {}); }
+        function ownNotesOnly() { return notesNew().diff(notesOld()).affectedKeys().hasOnly([request.auth.uid]); }
+        function legacyOk() {
+          return request.resource.data.get('note', '') == resource.data.get('note', '')
+            || resource.data.get('by', '') == request.auth.uid
+            || resource.data.get('by', '') == '';
+        }
         allow read: if member() || gifted();
-        allow create, update: if member() && request.resource.data.name is string && request.resource.data.name.size() <= 120;
+        allow create: if member() && request.resource.data.name is string && request.resource.data.name.size() <= 120
+          && notesNew().keys().hasOnly([request.auth.uid]);
+        allow update: if member() && request.resource.data.name is string && request.resource.data.name.size() <= 120
+          && ownNotesOnly() && legacyOk();
         allow delete: if member();
       }
       match /photos/{pid} {

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeVertices,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LAND} from './land.js?v=202612051114';
-import {createFog} from './fog.js?v=202612051114';
-import {citySets,buildLandmark} from './landmarks.js?v=202612051114';
-import {HEROES,buildHero,elvenBase} from './elven.js?v=202612051114';
+import {LAND} from './land.js?v=202612051122';
+import {createFog} from './fog.js?v=202612051122';
+import {citySets,buildLandmark} from './landmarks.js?v=202612051122';
+import {HEROES,buildHero,elvenBase} from './elven.js?v=202612051122';
 const SETS=citySets();
-import {initMusic} from './music.js?v=202612051114';
-import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612051114';
-import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612051114';
+import {initMusic} from './music.js?v=202612051122';
+import {cloudConfigured,authError,onUser,signInGoogle,signInEmail,signUpEmail,resetPassword,signOut,openWorld,openGift,joinWorld,flushed,deleteAccount} from './cloud.js?v=202612051122';
+import {PAPERS,paperById,paperStyle,giftBox,playGift} from './gift.js?v=202612051122';
 {
 const RASTER=LAND;
 const $=s=>document.querySelector(s);
@@ -846,7 +846,9 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 $('#eSave').onclick=async()=>{const p=editing;if(!p)return;const name=$('#eName').value.trim();if(!name){$('#eStatus').textContent='Ponle un nombre al lugar.';$('#eName').focus();return}
   const b=$('#eSave');b.disabled=true;b.textContent='Guardando…';$('#eStatus').textContent='';
   const out={...p,id:p.id||p.tmpId||('p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,date:$('#eDate').value,by:p.by||uid||'',byName:p.byName||myName()};
-  {const ns=notesOf(p),me=meKey(),t=$('#eNote').value.trim();if(t)ns[me]={t,n:myName()||(ns[me]&&ns[me].n)||'',ts:(ns[me]&&ns[me].ts)||Date.now()};else delete ns[me];out.notes=ns;out.note=''}
+  {const me=meKey(),t=$('#eNote').value.trim(),ns=cleanNotes(p.notes);const mineLegacy=p.note&&(!p.by||p.by===me);const prev=ns[me]||(mineLegacy?{ts:+p.created||0}:null);
+    // solo toco mi nota; la antigua solo se pasa al nuevo formato si es mía
+    if(t)ns[me]={t,n:myName()||(prev&&prev.n)||'',ts:(prev&&prev.ts)||Date.now()};else delete ns[me];out.notes=ns;if(mineLegacy||!p.note)out.note='';else out.note=p.note}
   let newPhoto;
   try{if(pending&&cloud){newPhoto=compress(pending,1280,900000);out.photoData=newPhoto}
     else if(pending){
